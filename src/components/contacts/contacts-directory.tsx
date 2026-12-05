@@ -1,8 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Search } from "lucide-react";
-import { useState } from "react";
+import { Plus, Search, Upload } from "lucide-react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 interface ContactItem {
@@ -16,6 +16,7 @@ interface ContactItem {
 
 export function ContactsDirectory({ canEdit }: { canEdit: boolean }) {
   const queryClient = useQueryClient();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -62,6 +63,29 @@ export function ContactsDirectory({ canEdit }: { canEdit: boolean }) {
     },
   });
 
+  const importVcfMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/internal/contacts/import-vcf", {
+        method: "POST",
+        body: formData,
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? "Failed to import .vcf");
+      return json as { totalParsed: number; importedCount: number; skippedCount: number };
+    },
+    onSuccess: (res) => {
+      void queryClient.invalidateQueries({ queryKey: ["contacts"] });
+      toast.success(
+        `Imported ${res.importedCount} contact${res.importedCount === 1 ? "" : "s"} (${res.skippedCount} duplicate${res.skippedCount === 1 ? "" : "s"} skipped)`,
+      );
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "VCF import failed");
+    },
+  });
+
   const contacts = data?.contacts ?? [];
 
   return (
@@ -73,17 +97,43 @@ export function ContactsDirectory({ canEdit }: { canEdit: boolean }) {
             Workspace CRM directory deduplicated by phone and BSUID
           </p>
         </div>
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-zinc-400"
-            strokeWidth={1.5}
-          />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search contacts"
-            className="w-64 rounded-lg border border-zinc-200 bg-white py-1.5 pr-3 pl-8 text-sm outline-none transition focus:border-emerald-600 dark:border-zinc-800 dark:bg-zinc-900/50"
-          />
+        <div className="flex flex-wrap items-center gap-2.5">
+          {canEdit && (
+            <>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".vcf,text/vcard,text/x-vcard"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) importVcfMutation.mutate(file);
+                  e.target.value = "";
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={importVcfMutation.isPending}
+                className="glass-panel inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition hover:border-emerald-500/40 active:scale-[0.98] disabled:opacity-50 dark:text-zinc-200"
+              >
+                <Upload className="h-3.5 w-3.5 text-emerald-600" strokeWidth={1.5} />
+                {importVcfMutation.isPending ? "Importing..." : "Import .vcf"}
+              </button>
+            </>
+          )}
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-zinc-400"
+              strokeWidth={1.5}
+            />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search contacts"
+              className="w-64 rounded-xl border border-zinc-200 bg-white/80 py-1.5 pr-3 pl-8 text-sm outline-none transition focus:border-emerald-600 dark:border-zinc-800 dark:bg-zinc-900/50"
+            />
+          </div>
         </div>
       </div>
 
