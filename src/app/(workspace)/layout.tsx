@@ -23,13 +23,15 @@ export default async function WorkspaceLayout({
   }
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen flex-col md:flex-row">
       <WorkspaceSidebar
         workspaceName={ctx.workspaceName}
         userEmail={ctx.userEmail}
         role={ctx.role}
       />
-      <main className="flex-1 overflow-y-auto p-6">{children}</main>
+      <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
+        <div className="mx-auto max-w-[1440px] animate-inai-enter">{children}</div>
+      </main>
     </div>
   );
 }

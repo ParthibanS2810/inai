@@ -98,12 +98,12 @@ function StageColumn({
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span
-            className="h-2.5 w-2.5 rounded-full"
+            className="h-2 w-2 rounded-full"
             style={{ backgroundColor: stage.color }}
           />
-          <h3 className="text-xs font-semibold uppercase tracking-wider">{stage.name}</h3>
+          <h3 className="text-xs font-semibold text-zinc-700 dark:text-zinc-200">{stage.name}</h3>
         </div>
-        <span className="text-[11px] text-zinc-500">
+        <span className="tabular-nums text-[11px] text-zinc-500">
           {deals.length} · ${totalValue.toLocaleString()}
         </span>
       </div>

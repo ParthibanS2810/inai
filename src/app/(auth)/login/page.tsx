@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { InaiLogo } from "@/components/brand/inai-logo";
 import { signIn } from "@/lib/auth-client";
 
 export default function LoginPage() {
@@ -29,19 +30,22 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
-      <div className="w-full max-w-sm space-y-6 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
-        <div className="space-y-1">
-          <p className="text-xs font-semibold tracking-widest text-emerald-600 uppercase">
-            Inai · இணை
-          </p>
-          <h1 className="text-xl font-semibold">Sign in to your workspace</h1>
+    <main className="flex min-h-screen items-center justify-center bg-zinc-50 p-6 dark:bg-zinc-950">
+      <div className="animate-inai-enter w-full max-w-sm space-y-6 rounded-2xl border border-zinc-200/80 bg-white p-7 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/50">
+        <div className="space-y-3">
+          <InaiLogo size={32} subtitle="WhatsApp Business CRM" />
+          <div className="pt-1">
+            <h1 className="text-lg font-semibold tracking-tight">Sign in to your workspace</h1>
+            <p className="mt-0.5 text-xs text-zinc-500">
+              Enter your credentials to access your shared inbox and CRM
+            </p>
+          </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-sm font-medium" htmlFor="email">
-              Email
+            <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300" htmlFor="email">
+              Email address
             </label>
             <input
               id="email"
@@ -49,13 +53,16 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-emerald-600 dark:border-zinc-700"
+              className="w-full rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 dark:border-zinc-700"
               placeholder="you@company.com"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-sm font-medium" htmlFor="password">
+            <label
+              className="text-xs font-medium text-zinc-700 dark:text-zinc-300"
+              htmlFor="password"
+            >
               Password
             </label>
             <input
@@ -64,7 +71,7 @@ export default function LoginPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-emerald-600 dark:border-zinc-700"
+              className="w-full rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 dark:border-zinc-700"
               placeholder="••••••••"
             />
           </div>
@@ -72,7 +79,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-50"
+            className="w-full rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-50"
           >
             {loading ? "Signing in..." : "Sign in"}
           </button>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -21,7 +22,7 @@ export function ContactsDirectory({ canEdit }: { canEdit: boolean }) {
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
 
-  const { data, isLoading } = useQuery<{ contacts: ContactItem[]; nextCursor: string | null }>({
+  const { data, isLoading } = useQuery<{ contacts: ContactItem[] }>({
     queryKey: ["contacts", search],
     queryFn: async () => {
       const params = new URLSearchParams();
@@ -65,17 +66,25 @@ export function ContactsDirectory({ canEdit }: { canEdit: boolean }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Contacts</h1>
-          <p className="text-sm text-zinc-500">Workspace CRM directory with phone deduplication.</p>
+          <h1 className="text-xl font-semibold tracking-tight">Contacts</h1>
+          <p className="mt-0.5 text-xs text-zinc-500">
+            Workspace CRM directory deduplicated by phone and BSUID
+          </p>
         </div>
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search name, phone, email..."
-          className="w-64 rounded-lg border border-zinc-300 bg-transparent px-3 py-1.5 text-sm outline-none focus:border-emerald-600 dark:border-zinc-700"
-        />
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-zinc-400"
+            strokeWidth={1.5}
+          />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search contacts"
+            className="w-64 rounded-lg border border-zinc-200 bg-white py-1.5 pr-3 pl-8 text-sm outline-none transition focus:border-emerald-600 dark:border-zinc-800 dark:bg-zinc-900/50"
+          />
+        </div>
       </div>
 
       {canEdit && (
@@ -84,48 +93,49 @@ export function ContactsDirectory({ canEdit }: { canEdit: boolean }) {
             e.preventDefault();
             createMutation.mutate();
           }}
-          className="grid gap-3 rounded-xl border border-zinc-200 p-4 sm:grid-cols-5 dark:border-zinc-800"
+          className="grid gap-3 rounded-xl border border-zinc-200/80 bg-white p-4 sm:grid-cols-5 dark:border-zinc-800/80 dark:bg-zinc-900/50"
         >
           <input
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Full name"
-            className="rounded-lg border border-zinc-300 bg-transparent px-3 py-1.5 text-sm dark:border-zinc-700"
+            className="rounded-lg border border-zinc-200 bg-transparent px-3 py-1.5 text-sm outline-none focus:border-emerald-600 dark:border-zinc-700"
           />
           <input
             required
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="Phone (+91...)"
-            className="rounded-lg border border-zinc-300 bg-transparent px-3 py-1.5 text-sm dark:border-zinc-700"
+            className="rounded-lg border border-zinc-200 bg-transparent px-3 py-1.5 text-sm outline-none focus:border-emerald-600 dark:border-zinc-700"
           />
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Email (optional)"
-            className="rounded-lg border border-zinc-300 bg-transparent px-3 py-1.5 text-sm dark:border-zinc-700"
+            className="rounded-lg border border-zinc-200 bg-transparent px-3 py-1.5 text-sm outline-none focus:border-emerald-600 dark:border-zinc-700"
           />
           <input
             value={company}
             onChange={(e) => setCompany(e.target.value)}
             placeholder="Company (optional)"
-            className="rounded-lg border border-zinc-300 bg-transparent px-3 py-1.5 text-sm dark:border-zinc-700"
+            className="rounded-lg border border-zinc-200 bg-transparent px-3 py-1.5 text-sm outline-none focus:border-emerald-600 dark:border-zinc-700"
           />
           <button
             type="submit"
             disabled={createMutation.isPending}
-            className="rounded-lg bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-50"
           >
-            {createMutation.isPending ? "Adding..." : "Add Contact"}
+            <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
+            {createMutation.isPending ? "Adding..." : "Add contact"}
           </button>
         </form>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
+      <div className="overflow-hidden rounded-xl border border-zinc-200/80 bg-white dark:border-zinc-800/80 dark:bg-zinc-900/50">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-zinc-200 bg-zinc-50 text-xs font-medium text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/50">
+          <thead className="border-b border-zinc-200/80 bg-zinc-50/70 text-xs font-medium text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900">
             <tr>
               <th className="px-4 py-3">Name</th>
               <th className="px-4 py-3">Phone</th>
@@ -133,26 +143,33 @@ export function ContactsDirectory({ canEdit }: { canEdit: boolean }) {
               <th className="px-4 py-3">Company</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+          <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
             {isLoading ? (
               <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-zinc-500">
+                <td colSpan={4} className="px-4 py-8 text-center text-xs text-zinc-500">
                   Loading contacts...
                 </td>
               </tr>
             ) : contacts.length === 0 ? (
               <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-zinc-500">
+                <td colSpan={4} className="px-4 py-8 text-center text-xs text-zinc-500">
                   No contacts found.
                 </td>
               </tr>
             ) : (
               contacts.map((c) => (
-                <tr key={c.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/40">
-                  <td className="px-4 py-3 font-medium">{c.name}</td>
-                  <td className="px-4 py-3 font-mono text-xs">{c.phone}</td>
-                  <td className="px-4 py-3 text-zinc-500">{c.email ?? "—"}</td>
-                  <td className="px-4 py-3 text-zinc-500">{c.company ?? "—"}</td>
+                <tr key={c.id} className="transition hover:bg-zinc-50/80 dark:hover:bg-zinc-800/30">
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-100 text-[11px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                        {c.name.slice(0, 2).toUpperCase()}
+                      </span>
+                      <span className="font-medium">{c.name}</span>
+                    </div>
+                  </td>
+                  <td className="tabular-nums px-4 py-3 font-mono text-xs">{c.phone}</td>
+                  <td className="px-4 py-3 text-xs text-zinc-500">{c.email ?? "—"}</td>
+                  <td className="px-4 py-3 text-xs text-zinc-500">{c.company ?? "—"}</td>
                 </tr>
               ))
             )}
