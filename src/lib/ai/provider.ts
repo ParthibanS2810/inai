@@ -90,3 +90,34 @@ export async function generateLlmReply(params: LlmGenerateParams): Promise<LlmGe
     completionTokens: data.usage?.completion_tokens ?? 0,
   };
 }
+
+/**
+ * Generates a 1536-dim embedding vector using an OpenAI-compatible `/embeddings` endpoint.
+ */
+export async function generateEmbedding(params: {
+  apiKey: string;
+  input: string;
+  baseUrl?: string | null;
+  model?: string;
+}): Promise<number[] | null> {
+  try {
+    const base = (params.baseUrl || "https://api.openai.com/v1").replace(/\/$/, "");
+    const res = await fetch(`${base}/embeddings`, {
+      method: "POST",
+      signal: AbortSignal.timeout(15_000),
+      headers: {
+        Authorization: `Bearer ${params.apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: params.model ?? "text-embedding-3-small",
+        input: params.input.slice(0, 8000),
+      }),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { data?: Array<{ embedding?: number[] }> };
+    return data.data?.[0]?.embedding ?? null;
+  } catch {
+    return null;
+  }
+}

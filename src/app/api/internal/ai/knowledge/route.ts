@@ -2,8 +2,10 @@ import { desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { aiKnowledgeChunks, aiKnowledgeDocuments } from "@/db/schema";
+import { aiConfigs, aiKnowledgeChunks, aiKnowledgeDocuments } from "@/db/schema";
 import { chunkText } from "@/lib/ai/chunker";
+import { generateEmbedding } from "@/lib/ai/provider";
+import { decryptSecret } from "@/lib/crypto";
 import { ForbiddenError, requireWorkspaceRole, UnauthorizedError } from "@/lib/workspace";
 
 const docSchema = z.object({
@@ -61,12 +63,34 @@ export async function POST(request: Request) {
 
     const chunks = chunkText(parsed.data.content);
     if (chunks.length > 0) {
+      const [aiCfg] = await db
+        .select({
+          provider: aiConfigs.provider,
+          baseUrl: aiConfigs.baseUrl,
+          encryptedApiKey: aiConfigs.encryptedApiKey,
+        })
+        .from(aiConfigs)
+        .where(eq(aiConfigs.workspaceId, ctx.workspaceId))
+        .limit(1);
+
+      const apiKey =
+        aiCfg && aiCfg.provider !== "anthropic" ? decryptSecret(aiCfg.encryptedApiKey) : null;
+
+      const embeddings = await Promise.all(
+        chunks.map((chunk) =>
+          apiKey
+            ? generateEmbedding({ apiKey, input: chunk, baseUrl: aiCfg?.baseUrl })
+            : Promise.resolve(null),
+        ),
+      );
+
       await db.insert(aiKnowledgeChunks).values(
         chunks.map((content, chunkIndex) => ({
           workspaceId: ctx.workspaceId,
           documentId: doc.id,
           chunkIndex,
           content,
+          embedding: embeddings[chunkIndex],
         })),
       );
     }

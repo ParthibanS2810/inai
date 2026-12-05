@@ -4,6 +4,7 @@ import { channels, conversations, messages, pendingMessageStatuses } from "@/db/
 import { decryptSecret } from "@/lib/crypto";
 import type { OutboundMessageJobData } from "@/lib/queue/queues";
 import { publishWorkspaceEvent } from "@/lib/realtime/publish";
+import { enqueueWorkspaceWebhooks } from "@/lib/webhooks/deliver";
 import { MetaApiError } from "./meta-provider";
 import { getWhatsAppProvider } from "./registry";
 
@@ -80,6 +81,13 @@ export async function processOutboundMessage(data: OutboundMessageJobData): Prom
       messageId: data.messageRowId,
       status: finalStatus,
     });
+
+    await enqueueWorkspaceWebhooks(data.workspaceId, "message.sent", {
+      messageId: data.messageRowId,
+      conversationId: data.conversationId,
+      externalMessageId: result.externalMessageId,
+      status: finalStatus,
+    });
   } catch (err) {
     if (err instanceof MetaApiError && err.isRetryable) {
       // Rethrow so BullMQ retries with exponential backoff
@@ -112,5 +120,12 @@ async function markFailed(
     conversationId: data.conversationId,
     messageId: data.messageRowId,
     status: "failed",
+  });
+
+  await enqueueWorkspaceWebhooks(data.workspaceId, "message.failed", {
+    messageId: data.messageRowId,
+    conversationId: data.conversationId,
+    errorCode,
+    errorTitle,
   });
 }
