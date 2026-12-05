@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Send } from "lucide-react";
+import { RefreshCw, Send } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useRealtimeStream } from "@/hooks/use-realtime-stream";
@@ -86,15 +86,47 @@ export function BroadcastsPanel({
     },
   });
 
+  const syncTemplatesMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch("/api/internal/templates/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ channelId }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? "Sync failed");
+      return json as { syncedCount: number };
+    },
+    onSuccess: (res) => {
+      toast.success(`Synced ${res.syncedCount} Meta template(s)`);
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Template sync failed");
+    },
+  });
+
   const broadcasts = data?.broadcasts ?? [];
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">Broadcasts</h1>
-        <p className="mt-0.5 text-xs text-zinc-500">
-          Queue Meta template campaigns via BullMQ with live delivery progress
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight">Broadcasts</h1>
+          <p className="mt-0.5 text-xs text-zinc-500">
+            Queue Meta template campaigns via BullMQ with live delivery progress
+          </p>
+        </div>
+        {canSend && channels.length > 0 && (
+          <button
+            type="button"
+            disabled={syncTemplatesMutation.isPending}
+            onClick={() => syncTemplatesMutation.mutate()}
+            className="glass-panel inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition hover:border-emerald-500/40 disabled:opacity-50 dark:text-zinc-200"
+          >
+            <RefreshCw className="h-3.5 w-3.5 text-emerald-600" strokeWidth={1.5} />
+            {syncTemplatesMutation.isPending ? "Syncing..." : "Sync Meta Templates"}
+          </button>
+        )}
       </div>
 
       {canSend && (

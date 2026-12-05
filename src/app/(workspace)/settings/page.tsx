@@ -1,6 +1,7 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { ApiKeysPanel } from "@/components/settings/api-keys-panel";
 import { ChannelsPanel } from "@/components/settings/channels-panel";
+import { TeamPanel } from "@/components/settings/team-panel";
 import { getDb } from "@/db";
 import { apiKeys, channels } from "@/db/schema";
 import { canManageChannels } from "@/lib/rbac";
@@ -52,6 +53,7 @@ export default async function SettingsPage() {
       </div>
 
       <ChannelsPanel initialChannels={channelRows} canManage={canManage} />
+      <TeamPanel canManage={canManage} />
       <ApiKeysPanel initialKeys={apiKeyRows} canManage={canManage} />
     </div>
   );
