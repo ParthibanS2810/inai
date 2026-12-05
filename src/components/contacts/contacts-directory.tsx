@@ -22,6 +22,39 @@ export function ContactsDirectory({ canEdit }: { canEdit: boolean }) {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
+  const [tagName, setTagName] = useState("");
+
+  const { data: tagsData } = useQuery<{
+    tags: Array<{ id: string; name: string; color: string }>;
+  }>({
+    queryKey: ["tags"],
+    queryFn: async () => {
+      const res = await fetch("/api/internal/tags");
+      if (!res.ok) throw new Error("Failed to load tags");
+      return res.json();
+    },
+  });
+
+  const createTagMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch("/api/internal/tags", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: tagName }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? "Failed to create tag");
+      return json;
+    },
+    onSuccess: () => {
+      setTagName("");
+      void queryClient.invalidateQueries({ queryKey: ["tags"] });
+      toast.success("Tag created");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Could not create tag");
+    },
+  });
 
   const { data, isLoading } = useQuery<{ contacts: ContactItem[] }>({
     queryKey: ["contacts", search],
@@ -182,6 +215,49 @@ export function ContactsDirectory({ canEdit }: { canEdit: boolean }) {
           </button>
         </form>
       )}
+
+      <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-zinc-500">Tags:</span>
+          {(tagsData?.tags ?? []).length === 0 ? (
+            <span className="text-xs text-zinc-400">None yet</span>
+          ) : (
+            (tagsData?.tags ?? []).map((t) => (
+              <span
+                key={t.id}
+                className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/80 bg-white/80 px-2.5 py-0.5 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-900"
+              >
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: t.color }} />
+                {t.name}
+              </span>
+            ))
+          )}
+        </div>
+        {canEdit && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!tagName.trim()) return;
+              createTagMutation.mutate();
+            }}
+            className="flex items-center gap-2"
+          >
+            <input
+              value={tagName}
+              onChange={(e) => setTagName(e.target.value)}
+              placeholder="New tag..."
+              className="w-36 rounded-lg border border-zinc-200 bg-transparent px-2.5 py-1 text-xs outline-none focus:border-emerald-600 dark:border-zinc-700"
+            />
+            <button
+              type="submit"
+              disabled={createTagMutation.isPending}
+              className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+            >
+              Add tag
+            </button>
+          </form>
+        )}
+      </div>
 
       <div className="overflow-hidden rounded-xl border border-zinc-200/80 bg-white dark:border-zinc-800/80 dark:bg-zinc-900/50">
         <table className="w-full text-left text-sm">
