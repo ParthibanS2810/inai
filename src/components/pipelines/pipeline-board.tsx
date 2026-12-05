@@ -59,8 +59,8 @@ function DealCard({ deal, isOverlay = false }: { deal: DealItem; isOverlay?: boo
       style={style}
       {...(isOverlay ? {} : attributes)}
       {...(isOverlay ? {} : listeners)}
-      className={`cursor-grab rounded-lg border border-zinc-200 bg-white p-3 shadow-xs transition active:cursor-grabbing dark:border-zinc-800 dark:bg-zinc-950 ${
-        isDragging ? "opacity-40" : ""
+      className={`clay-card cursor-grab p-3.5 active:cursor-grabbing ${
+        isDragging ? "opacity-40" : "hover:-translate-y-0.5"
       }`}
     >
       <p className="text-sm font-medium">{deal.title}</p>
@@ -89,10 +89,8 @@ function StageColumn({
   return (
     <div
       ref={setNodeRef}
-      className={`flex w-72 shrink-0 flex-col rounded-xl border p-3 transition ${
-        isOver
-          ? "border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20"
-          : "border-zinc-200 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-900/40"
+      className={`glass-panel flex w-72 shrink-0 flex-col rounded-2xl p-3.5 transition ${
+        isOver ? "ring-2 ring-emerald-500/60" : ""
       }`}
     >
       <div className="mb-3 flex items-center justify-between">

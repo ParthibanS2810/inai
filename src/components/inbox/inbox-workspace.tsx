@@ -201,7 +201,7 @@ export function InboxWorkspace({ canSend }: { canSend: boolean }) {
   }
 
   return (
-    <div className="flex h-[calc(100vh-4.5rem)] overflow-hidden rounded-xl border border-zinc-200/80 bg-white dark:border-zinc-800/80 dark:bg-zinc-900/40">
+    <div className="glass-panel flex h-[calc(100vh-4.5rem)] overflow-hidden rounded-2xl">
       {/* Pane 1: Conversation List */}
       <div className="flex w-80 shrink-0 flex-col border-r border-zinc-200/80 dark:border-zinc-800/80">
         <div className="space-y-2.5 border-b border-zinc-200/80 p-3.5 dark:border-zinc-800/80">
@@ -414,7 +414,7 @@ export function InboxWorkspace({ canSend }: { canSend: boolean }) {
               <button
                 type="submit"
                 disabled={!canSend || !draft.trim() || sendMutation.isPending}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-50"
+                className="clay-pill inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5" strokeWidth={1.5} />
                 Send
