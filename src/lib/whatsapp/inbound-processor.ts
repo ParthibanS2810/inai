@@ -8,8 +8,10 @@ import {
   messages,
   pendingMessageStatuses,
 } from "@/db/schema";
+import { dispatchAiAutoReply } from "@/lib/ai/rag";
 import type { InboundWebhookJobData } from "@/lib/queue/queues";
 import { publishWorkspaceEvent } from "@/lib/realtime/publish";
+import { enqueueWorkspaceWebhooks } from "@/lib/webhooks/deliver";
 import { dispatchInboundToWorkflow } from "@/lib/workflows/engine";
 import { normalizePhone } from "./phone";
 import { getWhatsAppProvider } from "./registry";
@@ -67,6 +69,12 @@ async function applyInboundStatus(
       type: "message.status",
       conversationId: updated[0].conversationId,
       messageId: updated[0].id,
+      status: event.status,
+    });
+    await enqueueWorkspaceWebhooks(channel.workspaceId, "message.status_updated", {
+      messageId: updated[0].id,
+      conversationId: updated[0].conversationId,
+      externalMessageId: event.externalMessageId,
       status: event.status,
     });
     return;
@@ -228,11 +236,30 @@ async function applyInboundMessage(
     conversationId,
   });
 
-  await dispatchInboundToWorkflow({
+  const workflowConsumed = await dispatchInboundToWorkflow({
     workspaceId: channel.workspaceId,
     conversationId,
     contactId,
     inboundText: event.contentText ?? "",
+  });
+
+  if (!workflowConsumed && event.contentText?.trim()) {
+    await dispatchAiAutoReply({
+      workspaceId: channel.workspaceId,
+      conversationId,
+      inboundText: event.contentText,
+    }).catch((err) => {
+      console.error("[ai:auto-reply] failed:", err);
+    });
+  }
+
+  await enqueueWorkspaceWebhooks(channel.workspaceId, "message.received", {
+    messageId: inserted[0].id,
+    conversationId,
+    contactId,
+    channelId: channel.id,
+    contentType: event.contentType,
+    contentText: event.contentText ?? null,
   });
 
   // Unused local variable guard
