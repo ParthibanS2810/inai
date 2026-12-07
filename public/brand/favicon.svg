@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="favBridge" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="50%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Dark Obsidian Squircle -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#090D16"/>
+
+  <!-- Simplified Outer Bubble Rings -->
+  <rect x="10" y="17" width="24" height="30" rx="11" fill="none" stroke="#10B981" stroke-width="4.5" opacity="0.85"/>
+  <rect x="30" y="17" width="24" height="30" rx="11" fill="none" stroke="#0284C7" stroke-width="4.5" opacity="0.85"/>
+
+  <!-- Bold Dual-Node Sync Core for 16px-32px Legibility -->
+  <line x1="21" y1="28" x2="21" y2="43" stroke="#34D399" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="21" cy="20" r="2.8" fill="#34D399"/>
+
+  <line x1="43" y1="21" x2="43" y2="36" stroke="#38BDF8" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="43" cy="44" r="2.8" fill="#38BDF8"/>
+
+  <path d="M 21 35 C 32 35, 32 28, 43 28" fill="none" stroke="url(#favBridge)" stroke-width="4" stroke-linecap="round"/>
+</svg>

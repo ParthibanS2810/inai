@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180" width="300" height="180" color="#0F172A">
+  <defs>
+    <clipPath id="monoTopClip">
+      <rect x="200" y="30" width="140" height="80"/>
+    </clipPath>
+    <clipPath id="monoBotClip">
+      <rect x="260" y="145" width="120" height="70"/>
+    </clipPath>
+
+    <path id="bLeftMono" d="
+      M 252 60 H 222 A 58 58 0 0 0 164 118 V 136 A 58 58 0 0 0 183 179
+      L 175 212 L 213 193 A 58 58 0 0 0 222 194 H 252 A 58 58 0 0 0 310 136
+      V 118 A 58 58 0 0 0 252 60 Z
+      M 252 84 A 34 34 0 0 1 286 118 V 136 A 34 34 0 0 1 252 170
+      H 222 A 34 34 0 0 1 188 136 V 118 A 34 34 0 0 1 222 84 Z"/>
+
+    <path id="bRightMono" d="
+      M 348 60 H 378 A 58 58 0 0 1 436 118 V 136 A 58 58 0 0 1 417 179
+      L 425 212 L 387 193 A 58 58 0 0 1 378 194 H 348 A 58 58 0 0 1 290 136
+      V 118 A 58 58 0 0 1 348 60 Z
+      M 348 84 A 34 34 0 0 0 314 118 V 136 A 34 34 0 0 0 348 170
+      H 378 A 34 34 0 0 0 412 136 V 118 A 34 34 0 0 0 378 84 Z"/>
+  </defs>
+
+  <g transform="translate(-150, -46)" fill="currentColor">
+    <use href="#bLeftMono" opacity="0.9"/>
+    <use href="#bRightMono" opacity="0.65"/>
+
+    <!-- Dual-Node 'i' Sync Core -->
+    <line x1="230" y1="126" x2="230" y2="152" stroke="currentColor" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="230" cy="105" r="6.5"/>
+
+    <line x1="370" y1="102" x2="370" y2="128" stroke="currentColor" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="370" cy="149" r="6.5"/>
+
+    <path d="M 230 139 C 285 139, 315 115, 370 115" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+  </g>
+</svg>

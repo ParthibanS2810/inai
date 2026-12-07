@@ -1,9 +1,17 @@
 <div align="center">
-  <img src="./public/logo.svg" alt="Inai (இணை) — WhatsApp CRM" width="320" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./public/brand/inai-wordmark-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./public/brand/inai-wordmark-light.svg">
+    <img alt="இணை inai — Self-Hosted WhatsApp CRM" src="./public/brand/inai-wordmark-light.svg" width="520">
+  </picture>
   <p>
     <strong>Multi-workspace, self-hostable WhatsApp Business CRM built for speed, data sovereignty, and reliable automation.</strong>
   </p>
 </div>
+
+<p align="center">
+  <img src="./public/brand/inai-social-banner.svg" alt="Inai (இணை) — Connect, Sync, Pair" width="840" />
+</p>
 
 ---
 

@@ -1,0 +1,27 @@
+:root {
+  /* Surfaces */
+  --inai-bg: #090D16;
+  --inai-canvas: #060911;
+  --inai-surface: #0F172A;
+  --inai-border: #1E293B;
+
+  /* Emerald Channel (Inbound / Tamil Accent) */
+  --inai-emerald-dark: #0A5C3B;
+  --inai-emerald: #10B981;
+  --inai-emerald-light: #34D399;
+
+  /* Cyan / Azure Sync (Outbound / Realtime Stream) */
+  --inai-azure: #0284C7;
+  --inai-cyan: #06B6D4;
+  --inai-sky: #38BDF8;
+
+  /* Typography */
+  --inai-ink-dark: #091E36;
+  --inai-ink-light: #F8FAFC;
+  --inai-muted: #94A3B8;
+
+  /* Brand Gradients */
+  --inai-gradient-channel: linear-gradient(135deg, #10B981 0%, #34D399 100%);
+  --inai-gradient-sync: linear-gradient(135deg, #0284C7 0%, #38BDF8 100%);
+  --inai-gradient-bridge: linear-gradient(135deg, #34D399 0%, #22D3EE 50%, #38BDF8 100%);
+}

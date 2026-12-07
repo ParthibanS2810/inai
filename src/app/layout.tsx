@@ -10,8 +10,13 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Inai — WhatsApp CRM",
+  title: "Inai (இணை) — WhatsApp CRM",
   description: "Connect, sync, and automate customer conversations on WhatsApp.",
+  openGraph: {
+    title: "Inai (இணை) — WhatsApp CRM",
+    description: "Multi-workspace, self-hostable WhatsApp Business CRM.",
+    images: ["/brand/inai-social-banner.svg"],
+  },
 };
 
 export default function RootLayout({
