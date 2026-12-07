@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 interface InaiLogoProps {
@@ -7,61 +8,104 @@ interface InaiLogoProps {
   subtitle?: string;
 }
 
+const LEFT_BUBBLE_PATH =
+  "M 252 60 H 222 A 58 58 0 0 0 164 118 V 136 A 58 58 0 0 0 183 179 L 175 212 L 213 193 A 58 58 0 0 0 222 194 H 252 A 58 58 0 0 0 310 136 V 118 A 58 58 0 0 0 252 60 Z M 252 84 A 34 34 0 0 1 286 118 V 136 A 34 34 0 0 1 252 170 H 222 A 34 34 0 0 1 188 136 V 118 A 34 34 0 0 1 222 84 Z";
+
+const RIGHT_BUBBLE_PATH =
+  "M 348 60 H 378 A 58 58 0 0 1 436 118 V 136 A 58 58 0 0 1 417 179 L 425 212 L 387 193 A 58 58 0 0 1 378 194 H 348 A 58 58 0 0 1 290 136 V 118 A 58 58 0 0 1 348 60 Z M 348 84 A 34 34 0 0 0 314 118 V 136 A 34 34 0 0 0 348 170 H 378 A 34 34 0 0 0 412 136 V 118 A 34 34 0 0 0 378 84 Z";
+
 /**
- * Geometric SVG mark for Inai (இணை — connect, sync, pair).
- * Two interlocking chat-link arcs forming a unified communication bridge.
+ * Interlocking emerald & cyan speech-bubble SVG mark for Inai (இணை).
  */
 export function InaiLogo({
   className,
-  size = 28,
+  size = 34,
   showWordmark = true,
   subtitle,
 }: InaiLogoProps) {
+  const uid = useId().replace(/:/g, "");
+  const leftGradId = `${uid}-leftGrad`;
+  const rightGradId = `${uid}-rightGrad`;
+  const topClipId = `${uid}-topClip`;
+  const bottomClipId = `${uid}-bottomClip`;
+  const leftPathId = `${uid}-leftPath`;
+  const rightPathId = `${uid}-rightPath`;
+
+  const svgWidth = Math.round(size * 1.45);
+
   return (
     <div className={cn("inline-flex items-center gap-2.5 select-none", className)}>
       <svg
-        width={size}
+        width={svgWidth}
         height={size}
-        viewBox="0 0 32 32"
-        fill="none"
+        viewBox="152 48 296 176"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         className="shrink-0 transition-transform duration-200 ease-out group-hover:scale-105"
       >
-        <rect width="32" height="32" rx="8" className="fill-emerald-600" />
-        {/* Left interlocking chat-link arc */}
-        <path
-          d="M14.5 9.5C10.91 9.5 8 12.41 8 16C8 17.64 8.61 19.14 9.62 20.28L8.5 22.5L11.28 21.74C12.24 22.22 13.34 22.5 14.5 22.5H16"
-          stroke="white"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {/* Right interlocking chat-link arc */}
-        <path
-          d="M17.5 22.5C21.09 22.5 24 19.59 24 16C24 14.36 23.39 12.86 22.38 11.72L23.5 9.5L20.72 10.26C19.76 9.78 18.66 9.5 17.5 9.5H16"
-          stroke="white"
-          strokeOpacity="0.9"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {/* Central connection node */}
-        <circle cx="16" cy="16" r="2.2" fill="white" />
+        <defs>
+          <linearGradient id={leftGradId} x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#0D6E52" />
+            <stop offset="55%" stopColor="#1E9E63" />
+            <stop offset="100%" stopColor="#3CD070" />
+          </linearGradient>
+
+          <linearGradient id={rightGradId} x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#0088B8" />
+            <stop offset="55%" stopColor="#00B4D8" />
+            <stop offset="100%" stopColor="#2CE6C8" />
+          </linearGradient>
+
+          <clipPath id={topClipId}>
+            <rect x="200" y="30" width="140" height="80" />
+          </clipPath>
+
+          <clipPath id={bottomClipId}>
+            <rect x="260" y="145" width="120" height="70" />
+          </clipPath>
+
+          <path id={leftPathId} d={LEFT_BUBBLE_PATH} />
+          <path id={rightPathId} d={RIGHT_BUBBLE_PATH} />
+        </defs>
+
+        <use href={`#${leftPathId}`} fill={`url(#${leftGradId})`} />
+        <use href={`#${rightPathId}`} fill={`url(#${rightGradId})`} />
+
+        <g clipPath={`url(#${topClipId})`}>
+          <use
+            href={`#${leftPathId}`}
+            fill="none"
+            className="stroke-white dark:stroke-zinc-950"
+            strokeWidth="10"
+            strokeLinejoin="round"
+          />
+          <use href={`#${leftPathId}`} fill={`url(#${leftGradId})`} />
+        </g>
+
+        <g clipPath={`url(#${bottomClipId})`}>
+          <use
+            href={`#${rightPathId}`}
+            fill="none"
+            className="stroke-white dark:stroke-zinc-950"
+            strokeWidth="10"
+            strokeLinejoin="round"
+          />
+          <use href={`#${rightPathId}`} fill={`url(#${rightGradId})`} />
+        </g>
       </svg>
 
       {showWordmark && (
         <div className="flex flex-col leading-none">
           <div className="flex items-baseline gap-1.5">
-            <span className="text-[15px] font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
-              Inai
-            </span>
-            <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+            <span className="text-[15px] font-bold tracking-tight text-emerald-900 dark:text-emerald-400">
               இணை
+            </span>
+            <span className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-zinc-50">
+              inai
             </span>
           </div>
           {subtitle && (
-            <span className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+            <span className="mt-0.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
               {subtitle}
             </span>
           )}

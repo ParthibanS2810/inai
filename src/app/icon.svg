@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="152 48 296 176">
+  <defs>
+    <linearGradient id="leftBubbleGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0D6E52" />
+      <stop offset="55%" stop-color="#1E9E63" />
+      <stop offset="100%" stop-color="#3CD070" />
+    </linearGradient>
+    <linearGradient id="rightBubbleGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0088B8" />
+      <stop offset="55%" stop-color="#00B4D8" />
+      <stop offset="100%" stop-color="#2CE6C8" />
+    </linearGradient>
+    <clipPath id="topOverlapClip">
+      <rect x="200" y="30" width="140" height="80" />
+    </clipPath>
+    <clipPath id="bottomOverlapClip">
+      <rect x="260" y="145" width="120" height="70" />
+    </clipPath>
+    <path id="leftBubblePath" d="M 252 60 H 222 A 58 58 0 0 0 164 118 V 136 A 58 58 0 0 0 183 179 L 175 212 L 213 193 A 58 58 0 0 0 222 194 H 252 A 58 58 0 0 0 310 136 V 118 A 58 58 0 0 0 252 60 Z M 252 84 A 34 34 0 0 1 286 118 V 136 A 34 34 0 0 1 252 170 H 222 A 34 34 0 0 1 188 136 V 118 A 34 34 0 0 1 222 84 Z" />
+    <path id="rightBubblePath" d="M 348 60 H 378 A 58 58 0 0 1 436 118 V 136 A 58 58 0 0 1 417 179 L 425 212 L 387 193 A 58 58 0 0 1 378 194 H 348 A 58 58 0 0 1 290 136 V 118 A 58 58 0 0 1 348 60 Z M 348 84 A 34 34 0 0 0 314 118 V 136 A 34 34 0 0 0 348 170 H 378 A 34 34 0 0 0 412 136 V 118 A 34 34 0 0 0 378 84 Z" />
+  </defs>
+  <use href="#leftBubblePath" fill="url(#leftBubbleGrad)" />
+  <use href="#rightBubblePath" fill="url(#rightBubbleGrad)" />
+  <g clip-path="url(#topOverlapClip)">
+    <use href="#leftBubblePath" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round" />
+    <use href="#leftBubblePath" fill="url(#leftBubbleGrad)" />
+  </g>
+  <g clip-path="url(#bottomOverlapClip)">
+    <use href="#rightBubblePath" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round" />
+    <use href="#rightBubblePath" fill="url(#rightBubbleGrad)" />
+  </g>
+</svg>
