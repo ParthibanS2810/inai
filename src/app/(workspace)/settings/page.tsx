@@ -2,8 +2,9 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import { ApiKeysPanel } from "@/components/settings/api-keys-panel";
 import { ChannelsPanel } from "@/components/settings/channels-panel";
 import { TeamPanel } from "@/components/settings/team-panel";
+import { WebhooksPanel } from "@/components/settings/webhooks-panel";
 import { getDb } from "@/db";
-import { apiKeys, channels } from "@/db/schema";
+import { apiKeys, channels, webhookEndpoints } from "@/db/schema";
 import { canManageChannels } from "@/lib/rbac";
 import { requireWorkspaceRole } from "@/lib/workspace";
 
@@ -12,7 +13,7 @@ export default async function SettingsPage() {
   const db = getDb();
   const canManage = canManageChannels(ctx.role);
 
-  const [channelRows, apiKeyRows] = await Promise.all([
+  const [channelRows, apiKeyRows, webhookRows] = await Promise.all([
     db
       .select({
         id: channels.id,
@@ -40,6 +41,19 @@ export default async function SettingsPage() {
           .where(and(eq(apiKeys.workspaceId, ctx.workspaceId), isNull(apiKeys.revokedAt)))
           .orderBy(desc(apiKeys.createdAt))
       : Promise.resolve([]),
+    canManage
+      ? db
+          .select({
+            id: webhookEndpoints.id,
+            url: webhookEndpoints.url,
+            events: webhookEndpoints.events,
+            isActive: webhookEndpoints.isActive,
+            failureCount: webhookEndpoints.failureCount,
+          })
+          .from(webhookEndpoints)
+          .where(eq(webhookEndpoints.workspaceId, ctx.workspaceId))
+          .orderBy(desc(webhookEndpoints.createdAt))
+      : Promise.resolve([]),
   ]);
 
   return (
@@ -54,6 +68,7 @@ export default async function SettingsPage() {
 
       <ChannelsPanel initialChannels={channelRows} canManage={canManage} />
       <TeamPanel canManage={canManage} />
+      <WebhooksPanel initialWebhooks={webhookRows} canManage={canManage} />
       <ApiKeysPanel initialKeys={apiKeyRows} canManage={canManage} />
     </div>
   );

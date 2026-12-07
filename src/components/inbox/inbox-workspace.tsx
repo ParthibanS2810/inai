@@ -1,7 +1,18 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, CheckCheck, Clock, Search, Send, Sparkles } from "lucide-react";
+import {
+  AlertCircle,
+  Check,
+  CheckCheck,
+  Clock,
+  FileText,
+  Search,
+  Send,
+  Sparkles,
+  Tag,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useRealtimeStream } from "@/hooks/use-realtime-stream";
@@ -11,6 +22,7 @@ interface ConversationItem {
   id: string;
   status: string;
   unreadCount: number;
+  assignedToUserId: string | null;
   lastMessageText: string | null;
   lastMessageAt: string | null;
   channelName: string;
@@ -25,7 +37,10 @@ interface MessageItem {
   direction: "inbound" | "outbound";
   contentType: string;
   contentText: string | null;
+  mediaUrl: string | null;
+  templateName: string | null;
   status: string;
+  errorTitle: string | null;
   createdAt: string;
 }
 
@@ -35,14 +50,40 @@ interface NoteItem {
   createdAt: string;
 }
 
-export function InboxWorkspace({ canSend }: { canSend: boolean }) {
+interface MemberOption {
+  userId: string;
+  name: string;
+  email: string;
+}
+
+interface TagItem {
+  id: string;
+  name: string;
+  color: string;
+}
+
+interface TemplateItem {
+  id: string;
+  name: string;
+  language: string;
+  bodyText: string;
+}
+
+export function InboxWorkspace({
+  canSend,
+  initialConversationId,
+}: {
+  canSend: boolean;
+  initialConversationId?: string | null;
+}) {
   const queryClient = useQueryClient();
   const { connected } = useRealtimeStream();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialConversationId ?? null);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
   const [draft, setDraft] = useState("");
   const [noteBody, setNoteBody] = useState("");
+  const [showTemplates, setShowTemplates] = useState(false);
 
   const { data: convData, isLoading: convLoading } = useQuery<{
     conversations: ConversationItem[];
@@ -61,7 +102,7 @@ export function InboxWorkspace({ canSend }: { canSend: boolean }) {
   const conversations = convData?.conversations ?? [];
   const activeConv = conversations.find((c) => c.id === selectedId) ?? conversations[0] ?? null;
 
-  const { data: msgData } = useQuery<{ messages: MessageItem[] }>({
+  const { data: msgData } = useQuery<{ messages: MessageItem[]; nextCursor: string | null }>({
     queryKey: ["messages", activeConv?.id],
     enabled: Boolean(activeConv?.id),
     queryFn: async () => {
@@ -81,12 +122,56 @@ export function InboxWorkspace({ canSend }: { canSend: boolean }) {
     },
   });
 
+  const { data: membersData } = useQuery<{ members: MemberOption[] }>({
+    queryKey: ["workspace-members"],
+    queryFn: async () => {
+      const res = await fetch("/api/internal/members");
+      if (!res.ok) throw new Error("Failed to load members");
+      return res.json();
+    },
+  });
+
+  const { data: allTagsData } = useQuery<{ tags: TagItem[] }>({
+    queryKey: ["tags"],
+    queryFn: async () => {
+      const res = await fetch("/api/internal/tags");
+      if (!res.ok) throw new Error("Failed to load tags");
+      return res.json();
+    },
+  });
+
+  const { data: contactTagsData } = useQuery<{ tags: TagItem[] }>({
+    queryKey: ["contact-tags", activeConv?.contactId],
+    enabled: Boolean(activeConv?.contactId),
+    queryFn: async () => {
+      const res = await fetch(`/api/internal/contacts/${activeConv!.contactId}/tags`);
+      if (!res.ok) throw new Error("Failed to load contact tags");
+      return res.json();
+    },
+  });
+
+  const { data: templatesData } = useQuery<{ templates: TemplateItem[] }>({
+    queryKey: ["templates"],
+    enabled: showTemplates,
+    queryFn: async () => {
+      const res = await fetch("/api/internal/templates");
+      if (!res.ok) throw new Error("Failed to load templates");
+      return res.json();
+    },
+  });
+
   const sendMutation = useMutation({
-    mutationFn: async ({ conversationId, text }: { conversationId: string; text: string }) => {
+    mutationFn: async (payload: {
+      conversationId: string;
+      type: "text" | "template";
+      text?: string;
+      templateName?: string;
+      templateLanguage?: string;
+    }) => {
       const res = await fetch("/api/internal/messages/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ conversationId, type: "text", text }),
+        body: JSON.stringify(payload),
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
@@ -94,24 +179,31 @@ export function InboxWorkspace({ canSend }: { canSend: boolean }) {
       }
       return res.json();
     },
-    onMutate: async ({ conversationId, text }) => {
-      await queryClient.cancelQueries({ queryKey: ["messages", conversationId] });
-      const prev = queryClient.getQueryData<{ messages: MessageItem[] }>([
+    onMutate: async (payload) => {
+      await queryClient.cancelQueries({ queryKey: ["messages", payload.conversationId] });
+      const prev = queryClient.getQueryData<{ messages: MessageItem[]; nextCursor: string | null }>([
         "messages",
-        conversationId,
+        payload.conversationId,
       ]);
       const optimistic: MessageItem = {
         id: `temp-${Date.now()}`,
         direction: "outbound",
-        contentType: "text",
-        contentText: text,
+        contentType: payload.type,
+        contentText: payload.text ?? `[template: ${payload.templateName}]`,
+        mediaUrl: null,
+        templateName: payload.templateName ?? null,
         status: "queued",
+        errorTitle: null,
         createdAt: new Date().toISOString(),
       };
-      queryClient.setQueryData<{ messages: MessageItem[] }>(["messages", conversationId], {
-        messages: [...(prev?.messages ?? []), optimistic],
-      });
-      return { prev, conversationId };
+      queryClient.setQueryData<{ messages: MessageItem[]; nextCursor: string | null }>(
+        ["messages", payload.conversationId],
+        {
+          messages: [...(prev?.messages ?? []), optimistic],
+          nextCursor: prev?.nextCursor ?? null,
+        },
+      );
+      return { prev, conversationId: payload.conversationId };
     },
     onError: (err, _vars, ctx) => {
       if (ctx?.prev) {
@@ -122,6 +214,25 @@ export function InboxWorkspace({ canSend }: { canSend: boolean }) {
     onSettled: (_data, _err, vars) => {
       void queryClient.invalidateQueries({ queryKey: ["messages", vars.conversationId] });
       void queryClient.invalidateQueries({ queryKey: ["conversations"] });
+    },
+  });
+
+  const loadOlderMutation = useMutation({
+    mutationFn: async ({ conversationId, cursor }: { conversationId: string; cursor: string }) => {
+      const res = await fetch(
+        `/api/internal/conversations/${conversationId}/messages?cursor=${encodeURIComponent(cursor)}`,
+      );
+      if (!res.ok) throw new Error("Failed to load earlier messages");
+      return res.json() as Promise<{ messages: MessageItem[]; nextCursor: string | null }>;
+    },
+    onSuccess: (older, vars) => {
+      queryClient.setQueryData<{ messages: MessageItem[]; nextCursor: string | null }>(
+        ["messages", vars.conversationId],
+        (prev) => ({
+          messages: [...older.messages, ...(prev?.messages ?? [])],
+          nextCursor: older.nextCursor,
+        }),
+      );
     },
   });
 
@@ -145,20 +256,22 @@ export function InboxWorkspace({ canSend }: { canSend: boolean }) {
     },
   });
 
-  const statusMutation = useMutation({
+  const updateConvMutation = useMutation({
     mutationFn: async ({
       conversationId,
       status,
+      assignedToUserId,
       markRead,
     }: {
       conversationId: string;
       status?: string;
+      assignedToUserId?: string | null;
       markRead?: boolean;
     }) => {
       const res = await fetch(`/api/internal/conversations/${conversationId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status, markRead }),
+        body: JSON.stringify({ status, assignedToUserId, markRead }),
       });
       if (!res.ok) throw new Error("Failed to update conversation");
       return res.json();
@@ -185,10 +298,40 @@ export function InboxWorkspace({ canSend }: { canSend: boolean }) {
     },
   });
 
+  const tagMutation = useMutation({
+    mutationFn: async ({
+      contactId,
+      tagId,
+      action,
+    }: {
+      contactId: string;
+      tagId: string;
+      action: "add" | "remove";
+    }) => {
+      const res =
+        action === "add"
+          ? await fetch(`/api/internal/contacts/${contactId}/tags`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ tagId }),
+            })
+          : await fetch(
+              `/api/internal/contacts/${contactId}/tags?tagId=${encodeURIComponent(tagId)}`,
+              { method: "DELETE" },
+            );
+      if (!res.ok) throw new Error("Failed to update tag");
+      return res.json();
+    },
+    onSuccess: (_d, vars) => {
+      void queryClient.invalidateQueries({ queryKey: ["contact-tags", vars.contactId] });
+    },
+  });
+
   function handleSelectConversation(conv: ConversationItem) {
     setSelectedId(conv.id);
+    setShowTemplates(false);
     if (conv.unreadCount > 0) {
-      statusMutation.mutate({ conversationId: conv.id, markRead: true });
+      updateConvMutation.mutate({ conversationId: conv.id, markRead: true });
     }
   }
 
@@ -197,8 +340,13 @@ export function InboxWorkspace({ canSend }: { canSend: boolean }) {
     if (!activeConv || !draft.trim() || !canSend) return;
     const text = draft.trim();
     setDraft("");
-    sendMutation.mutate({ conversationId: activeConv.id, text });
+    sendMutation.mutate({ conversationId: activeConv.id, type: "text", text });
   }
+
+  const assignedTags = contactTagsData?.tags ?? [];
+  const availableTags = (allTagsData?.tags ?? []).filter(
+    (t) => !assignedTags.some((at) => at.id === t.id),
+  );
 
   return (
     <div className="glass-panel flex h-[calc(100vh-4.5rem)] overflow-hidden rounded-2xl">
@@ -259,7 +407,10 @@ export function InboxWorkspace({ canSend }: { canSend: boolean }) {
           {convLoading ? (
             <div className="space-y-3 p-4">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-12 animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-800/60" />
+                <div
+                  key={i}
+                  className="h-12 animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-800/60"
+                />
               ))}
             </div>
           ) : conversations.length === 0 ? (
@@ -314,11 +465,13 @@ export function InboxWorkspace({ canSend }: { canSend: boolean }) {
             <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
               No conversation selected
             </p>
-            <p className="text-xs text-zinc-500">Pick a thread on the left to view messages.</p>
+            <p className="text-xs text-zinc-500">
+              Pick a thread on the left or start one from Contacts.
+            </p>
           </div>
         ) : (
           <>
-            <div className="flex items-center justify-between border-b border-zinc-200/80 bg-white px-4 py-3 dark:border-zinc-800/80 dark:bg-zinc-900/50">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200/80 bg-white px-4 py-3 dark:border-zinc-800/80 dark:bg-zinc-900/50">
               <div>
                 <p className="text-sm font-semibold">
                   {activeConv.contactName || activeConv.contactPhone}
@@ -327,24 +480,64 @@ export function InboxWorkspace({ canSend }: { canSend: boolean }) {
                   {activeConv.contactPhone} · {activeConv.channelName}
                 </p>
               </div>
-              <select
-                value={activeConv.status}
-                disabled={!canSend}
-                onChange={(e) =>
-                  statusMutation.mutate({
-                    conversationId: activeConv.id,
-                    status: e.target.value,
-                  })
-                }
-                className="rounded-lg border border-zinc-200 bg-transparent px-2.5 py-1 text-xs capitalize outline-none focus:border-emerald-600 dark:border-zinc-700"
-              >
-                <option value="open">Open</option>
-                <option value="pending">Pending</option>
-                <option value="closed">Closed</option>
-              </select>
+              <div className="flex items-center gap-2">
+                <select
+                  value={activeConv.assignedToUserId ?? ""}
+                  disabled={!canSend}
+                  onChange={(e) =>
+                    updateConvMutation.mutate({
+                      conversationId: activeConv.id,
+                      assignedToUserId: e.target.value || null,
+                    })
+                  }
+                  aria-label="Assign agent"
+                  className="rounded-lg border border-zinc-200 bg-transparent px-2.5 py-1 text-xs outline-none focus:border-emerald-600 dark:border-zinc-700"
+                >
+                  <option value="">Unassigned</option>
+                  {(membersData?.members ?? []).map((m) => (
+                    <option key={m.userId} value={m.userId}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={activeConv.status}
+                  disabled={!canSend}
+                  onChange={(e) =>
+                    updateConvMutation.mutate({
+                      conversationId: activeConv.id,
+                      status: e.target.value,
+                    })
+                  }
+                  aria-label="Conversation status"
+                  className="rounded-lg border border-zinc-200 bg-transparent px-2.5 py-1 text-xs capitalize outline-none focus:border-emerald-600 dark:border-zinc-700"
+                >
+                  <option value="open">Open</option>
+                  <option value="pending">Pending</option>
+                  <option value="closed">Closed</option>
+                </select>
+              </div>
             </div>
 
             <div className="flex-1 space-y-2.5 overflow-y-auto p-4">
+              {msgData?.nextCursor && (
+                <div className="flex justify-center pb-2">
+                  <button
+                    type="button"
+                    disabled={loadOlderMutation.isPending}
+                    onClick={() =>
+                      loadOlderMutation.mutate({
+                        conversationId: activeConv.id,
+                        cursor: msgData.nextCursor!,
+                      })
+                    }
+                    className="rounded-full border border-zinc-200 bg-white px-3 py-1 text-[11px] font-medium text-zinc-600 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
+                  >
+                    {loadOlderMutation.isPending ? "Loading..." : "Load earlier messages"}
+                  </button>
+                </div>
+              )}
+
               {(msgData?.messages ?? []).map((msg) => {
                 const outbound = msg.direction === "outbound";
                 return (
@@ -363,9 +556,44 @@ export function InboxWorkspace({ canSend }: { canSend: boolean }) {
                           : "border border-zinc-200/80 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100",
                       )}
                     >
-                      <p className="whitespace-pre-wrap">
-                        {msg.contentText ?? `[${msg.contentType}]`}
-                      </p>
+                      {msg.mediaUrl && msg.contentType === "image" && (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={msg.mediaUrl}
+                          alt="WhatsApp image"
+                          className="mb-1.5 max-h-60 rounded-lg object-cover"
+                        />
+                      )}
+                      {msg.mediaUrl && msg.contentType === "audio" && (
+                        <audio controls src={msg.mediaUrl} className="mb-1.5 max-w-full" />
+                      )}
+                      {msg.mediaUrl &&
+                        msg.contentType !== "image" &&
+                        msg.contentType !== "audio" && (
+                          <a
+                            href={msg.mediaUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="mb-1.5 inline-flex items-center gap-1.5 text-xs underline"
+                          >
+                            <FileText className="h-3.5 w-3.5" strokeWidth={1.5} />
+                            Download {msg.contentType}
+                          </a>
+                        )}
+                      {(msg.contentText || !msg.mediaUrl) && (
+                        <p className="whitespace-pre-wrap">
+                          {msg.contentText ??
+                            (msg.templateName
+                              ? `[template: ${msg.templateName}]`
+                              : `[${msg.contentType}]`)}
+                        </p>
+                      )}
+                      {msg.status === "failed" && msg.errorTitle && (
+                        <p className="mt-1 flex items-center gap-1 text-[11px] text-red-100">
+                          <AlertCircle className="h-3 w-3" strokeWidth={1.5} />
+                          {msg.errorTitle}
+                        </p>
+                      )}
                       <div className="tabular-nums mt-1 flex items-center justify-end gap-1 text-[10px] opacity-75">
                         <span>
                           {new Date(msg.createdAt).toLocaleTimeString([], {
@@ -378,6 +606,8 @@ export function InboxWorkspace({ canSend }: { canSend: boolean }) {
                             <CheckCheck className="h-3 w-3" strokeWidth={1.5} />
                           ) : msg.status === "queued" ? (
                             <Clock className="h-3 w-3" strokeWidth={1.5} />
+                          ) : msg.status === "failed" ? (
+                            <AlertCircle className="h-3 w-3 text-red-200" strokeWidth={1.5} />
                           ) : (
                             <Check className="h-3 w-3" strokeWidth={1.5} />
                           ))}
@@ -388,21 +618,76 @@ export function InboxWorkspace({ canSend }: { canSend: boolean }) {
               })}
             </div>
 
+            {showTemplates && canSend && (
+              <div className="max-h-44 overflow-y-auto border-t border-zinc-200/80 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="text-xs font-semibold">Approved Templates</p>
+                  <button
+                    type="button"
+                    onClick={() => setShowTemplates(false)}
+                    className="text-xs text-zinc-400 hover:text-zinc-700"
+                  >
+                    Close
+                  </button>
+                </div>
+                {(templatesData?.templates ?? []).length === 0 ? (
+                  <p className="text-xs text-zinc-500">
+                    No templates yet. Sync templates from Broadcasts.
+                  </p>
+                ) : (
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {(templatesData?.templates ?? []).map((tpl) => (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        onClick={() => {
+                          sendMutation.mutate({
+                            conversationId: activeConv.id,
+                            type: "template",
+                            templateName: tpl.name,
+                            templateLanguage: tpl.language,
+                          });
+                          setShowTemplates(false);
+                        }}
+                        className="rounded-lg border border-zinc-200 p-2 text-left text-xs transition hover:border-emerald-500 dark:border-zinc-700"
+                      >
+                        <p className="font-medium">
+                          {tpl.name} ({tpl.language})
+                        </p>
+                        <p className="mt-0.5 truncate text-zinc-500">{tpl.bodyText}</p>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
             <form
               onSubmit={handleSend}
               className="flex items-center gap-2 border-t border-zinc-200/80 bg-white p-3 dark:border-zinc-800/80 dark:bg-zinc-900/50"
             >
               {canSend && (
-                <button
-                  type="button"
-                  onClick={() => draftAiMutation.mutate(activeConv.id)}
-                  disabled={draftAiMutation.isPending}
-                  title="Generate AI draft"
-                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-emerald-600" strokeWidth={1.5} />
-                  {draftAiMutation.isPending ? "Drafting..." : "Draft"}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setShowTemplates((v) => !v)}
+                    title="Send template"
+                    className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                  >
+                    <FileText className="h-3.5 w-3.5 text-emerald-600" strokeWidth={1.5} />
+                    Templates
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => draftAiMutation.mutate(activeConv.id)}
+                    disabled={draftAiMutation.isPending}
+                    title="Generate AI draft"
+                    className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-emerald-600" strokeWidth={1.5} />
+                    {draftAiMutation.isPending ? "Drafting..." : "Draft"}
+                  </button>
+                </>
               )}
               <input
                 value={draft}
@@ -424,7 +709,7 @@ export function InboxWorkspace({ canSend }: { canSend: boolean }) {
         )}
       </div>
 
-      {/* Pane 3: Contact & Notes Sidebar */}
+      {/* Pane 3: Contact, Tags & Notes Sidebar */}
       {activeConv && (
         <aside className="hidden w-72 shrink-0 flex-col border-l border-zinc-200/80 bg-white p-4 lg:flex dark:border-zinc-800/80 dark:bg-zinc-900/40">
           <h2 className="text-xs font-semibold text-zinc-500">Contact details</h2>
@@ -443,7 +728,63 @@ export function InboxWorkspace({ canSend }: { canSend: boolean }) {
             </div>
           </dl>
 
-          <div className="mt-6 flex flex-1 flex-col border-t border-zinc-200/80 pt-4 dark:border-zinc-800/80">
+          {/* Contact Tags */}
+          <div className="mt-5 border-t border-zinc-200/80 pt-4 dark:border-zinc-800/80">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-500">
+              <Tag className="h-3.5 w-3.5" strokeWidth={1.5} />
+              Tags
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {assignedTags.map((t) => (
+                <span
+                  key={t.id}
+                  className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium dark:border-zinc-700 dark:bg-zinc-800"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: t.color }} />
+                  {t.name}
+                  {canSend && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        tagMutation.mutate({
+                          contactId: activeConv.contactId,
+                          tagId: t.id,
+                          action: "remove",
+                        })
+                      }
+                      aria-label={`Remove ${t.name}`}
+                      className="text-zinc-400 hover:text-zinc-700"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
+                </span>
+              ))}
+            </div>
+            {canSend && availableTags.length > 0 && (
+              <select
+                value=""
+                onChange={(e) => {
+                  if (!e.target.value) return;
+                  tagMutation.mutate({
+                    contactId: activeConv.contactId,
+                    tagId: e.target.value,
+                    action: "add",
+                  });
+                }}
+                className="mt-2 w-full rounded-lg border border-zinc-200 bg-transparent px-2 py-1 text-xs dark:border-zinc-700"
+              >
+                <option value="">+ Assign tag...</option>
+                {availableTags.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          <div className="mt-5 flex flex-1 flex-col border-t border-zinc-200/80 pt-4 dark:border-zinc-800/80">
             <h3 className="text-xs font-semibold text-zinc-500">Internal notes</h3>
             <div className="mt-2.5 flex-1 space-y-2 overflow-y-auto">
               {(notesData?.notes ?? []).map((n) => (

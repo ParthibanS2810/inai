@@ -1,7 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Search, Upload } from "lucide-react";
+import { MessageSquare, Plus, Search, Trash2, Upload } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -15,6 +16,7 @@ interface ContactItem {
 }
 
 export function ContactsDirectory({ canEdit }: { canEdit: boolean }) {
+  const router = useRouter();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState("");
@@ -53,6 +55,37 @@ export function ContactsDirectory({ canEdit }: { canEdit: boolean }) {
     },
     onError: (err) => {
       toast.error(err instanceof Error ? err.message : "Could not create tag");
+    },
+  });
+
+  const startChatMutation = useMutation({
+    mutationFn: async (contactId: string) => {
+      const res = await fetch("/api/internal/conversations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contactId }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? "Failed to open conversation");
+      return json as { conversation: { id: string } };
+    },
+    onSuccess: (res) => {
+      router.push(`/inbox?c=${res.conversation.id}`);
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Could not start chat");
+    },
+  });
+
+  const deleteContactMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetch(`/api/internal/contacts/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Failed to delete contact");
+      return res.json();
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["contacts"] });
+      toast.success("Contact deleted");
     },
   });
 
@@ -267,18 +300,19 @@ export function ContactsDirectory({ canEdit }: { canEdit: boolean }) {
               <th className="px-4 py-3">Phone</th>
               <th className="px-4 py-3">Email</th>
               <th className="px-4 py-3">Company</th>
+              <th className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
             {isLoading ? (
               <tr>
-                <td colSpan={4} className="px-4 py-8 text-center text-xs text-zinc-500">
+                <td colSpan={5} className="px-4 py-8 text-center text-xs text-zinc-500">
                   Loading contacts...
                 </td>
               </tr>
             ) : contacts.length === 0 ? (
               <tr>
-                <td colSpan={4} className="px-4 py-8 text-center text-xs text-zinc-500">
+                <td colSpan={5} className="px-4 py-8 text-center text-xs text-zinc-500">
                   No contacts found.
                 </td>
               </tr>
@@ -296,6 +330,28 @@ export function ContactsDirectory({ canEdit }: { canEdit: boolean }) {
                   <td className="tabular-nums px-4 py-3 font-mono text-xs">{c.phone}</td>
                   <td className="px-4 py-3 text-xs text-zinc-500">{c.email ?? "—"}</td>
                   <td className="px-4 py-3 text-xs text-zinc-500">{c.company ?? "—"}</td>
+                  <td className="px-4 py-3 text-right">
+                    {canEdit && (
+                      <div className="inline-flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => startChatMutation.mutate(c.id)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50 dark:border-zinc-700 dark:text-emerald-400 dark:hover:bg-emerald-950/30"
+                        >
+                          <MessageSquare className="h-3 w-3" strokeWidth={1.5} />
+                          Message
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteContactMutation.mutate(c.id)}
+                          aria-label={`Delete ${c.name}`}
+                          className="rounded-lg p-1 text-zinc-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        </button>
+                      </div>
+                    )}
+                  </td>
                 </tr>
               ))
             )}

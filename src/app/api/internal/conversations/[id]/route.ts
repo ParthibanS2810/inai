@@ -3,8 +3,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { conversations } from "@/db/schema";
+import { handleInternalApiError, isValidUuid } from "@/lib/api-error";
 import { publishWorkspaceEvent } from "@/lib/realtime/publish";
-import { ForbiddenError, requireWorkspaceRole, UnauthorizedError } from "@/lib/workspace";
+import { requireWorkspaceRole } from "@/lib/workspace";
 
 const patchSchema = z.object({
   status: z.enum(["open", "pending", "closed"]).optional(),
@@ -19,6 +20,9 @@ export async function PATCH(
   try {
     const ctx = await requireWorkspaceRole("agent");
     const { id } = await context.params;
+    if (!isValidUuid(id)) {
+      return NextResponse.json({ error: "Invalid conversation ID" }, { status: 400 });
+    }
     const body = await request.json().catch(() => null);
     const parsed = patchSchema.safeParse(body);
 
@@ -56,12 +60,6 @@ export async function PATCH(
 
     return NextResponse.json({ conversation: updated });
   } catch (error) {
-    if (error instanceof UnauthorizedError) {
-      return NextResponse.json({ error: error.message }, { status: 401 });
-    }
-    if (error instanceof ForbiddenError) {
-      return NextResponse.json({ error: error.message }, { status: 403 });
-    }
-    throw error;
+    return handleInternalApiError(error);
   }
 }
