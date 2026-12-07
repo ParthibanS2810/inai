@@ -3,9 +3,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { contacts, conversations, messages } from "@/db/schema";
+import { handleInternalApiError } from "@/lib/api-error";
 import { getOutboundMessageQueue } from "@/lib/queue/queues";
 import { publishWorkspaceEvent } from "@/lib/realtime/publish";
-import { ForbiddenError, requireWorkspaceRole, UnauthorizedError } from "@/lib/workspace";
+import { requireWorkspaceRole } from "@/lib/workspace";
 
 const sendSchema = z.object({
   conversationId: z.string().uuid(),
@@ -32,6 +33,13 @@ export async function POST(request: Request) {
         { error: "Invalid message payload", details: parsed.error.flatten() },
         { status: 400 },
       );
+    }
+
+    if (parsed.data.type === "text" && !parsed.data.text) {
+      return NextResponse.json({ error: "Text body is required" }, { status: 400 });
+    }
+    if (parsed.data.type === "template" && !parsed.data.templateName) {
+      return NextResponse.json({ error: "Template name is required" }, { status: 400 });
     }
 
     const db = getDb();
@@ -123,12 +131,6 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ message: msgRow }, { status: 202 });
   } catch (error) {
-    if (error instanceof UnauthorizedError) {
-      return NextResponse.json({ error: error.message }, { status: 401 });
-    }
-    if (error instanceof ForbiddenError) {
-      return NextResponse.json({ error: error.message }, { status: 403 });
-    }
-    throw error;
+    return handleInternalApiError(error);
   }
 }

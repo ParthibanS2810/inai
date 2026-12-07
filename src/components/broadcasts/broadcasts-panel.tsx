@@ -41,6 +41,36 @@ export function BroadcastsPanel({
     "all_contacts",
   );
   const [phonesText, setPhonesText] = useState("");
+  const [selectedBroadcastId, setSelectedBroadcastId] = useState<string | null>(null);
+
+  const { data: templatesData } = useQuery<{
+    templates: Array<{ id: string; name: string; language: string }>;
+  }>({
+    queryKey: ["templates"],
+    queryFn: async () => {
+      const res = await fetch("/api/internal/templates");
+      if (!res.ok) throw new Error("Failed to load templates");
+      return res.json();
+    },
+  });
+
+  const { data: detailData } = useQuery<{
+    broadcast: BroadcastItem;
+    recipients: Array<{
+      id: string;
+      phone: string;
+      status: string;
+      errorMessage: string | null;
+    }>;
+  }>({
+    queryKey: ["broadcast-detail", selectedBroadcastId],
+    enabled: Boolean(selectedBroadcastId),
+    queryFn: async () => {
+      const res = await fetch(`/api/internal/broadcasts/${selectedBroadcastId}`);
+      if (!res.ok) throw new Error("Failed to load campaign details");
+      return res.json();
+    },
+  });
 
   const { data, isLoading } = useQuery<{ broadcasts: BroadcastItem[] }>({
     queryKey: ["broadcasts"],
@@ -181,6 +211,27 @@ export function BroadcastsPanel({
             />
           </div>
 
+          {(templatesData?.templates ?? []).length > 0 && (
+            <select
+              value=""
+              onChange={(e) => {
+                const tpl = templatesData?.templates.find((t) => t.id === e.target.value);
+                if (tpl) {
+                  setTemplateName(tpl.name);
+                  setTemplateLanguage(tpl.language);
+                }
+              }}
+              className="w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-xs dark:border-zinc-700"
+            >
+              <option value="">Quick-fill from synced templates...</option>
+              {(templatesData?.templates ?? []).map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name} ({t.language})
+                </option>
+              ))}
+            </select>
+          )}
+
           <div className="flex items-center gap-4 text-sm">
             <label className="flex items-center gap-1.5">
               <input
@@ -246,7 +297,11 @@ export function BroadcastsPanel({
               </tr>
             ) : (
               broadcasts.map((b) => (
-                <tr key={b.id}>
+                <tr
+                  key={b.id}
+                  onClick={() => setSelectedBroadcastId(b.id)}
+                  className="cursor-pointer transition hover:bg-zinc-50 dark:hover:bg-zinc-900/40"
+                >
                   <td className="px-4 py-3 font-medium">{b.name}</td>
                   <td className="px-4 py-3 text-xs text-zinc-500">
                     {b.templateName} ({b.templateLanguage})
@@ -266,6 +321,34 @@ export function BroadcastsPanel({
           </tbody>
         </table>
       </div>
+
+      {detailData && (
+        <div className="glass-panel space-y-3 rounded-2xl p-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold">
+              Delivery Report: {detailData.broadcast.name}
+            </h3>
+            <button
+              type="button"
+              onClick={() => setSelectedBroadcastId(null)}
+              className="text-xs text-zinc-500 hover:underline"
+            >
+              Close
+            </button>
+          </div>
+          <div className="max-h-56 divide-y divide-zinc-200/70 overflow-y-auto text-xs dark:divide-zinc-800">
+            {detailData.recipients.map((r) => (
+              <div key={r.id} className="flex items-center justify-between py-2">
+                <span className="font-mono">{r.phone}</span>
+                <span className="text-zinc-500">
+                  {r.status}
+                  {r.errorMessage ? ` — ${r.errorMessage}` : ""}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

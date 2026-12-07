@@ -1,9 +1,11 @@
 import { and, desc, eq, ilike, lt, or, type SQL } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { getDb } from "@/db";
 import { channels, contacts, conversations } from "@/db/schema";
+import { handleInternalApiError } from "@/lib/api-error";
 import { decodeCursor, encodeCursor } from "@/lib/pagination";
-import { ForbiddenError, requireWorkspaceRole, UnauthorizedError } from "@/lib/workspace";
+import { requireWorkspaceRole } from "@/lib/workspace";
 
 export async function GET(request: Request) {
   try {
@@ -69,12 +71,82 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ conversations: items, nextCursor });
   } catch (error) {
-    if (error instanceof UnauthorizedError) {
-      return NextResponse.json({ error: error.message }, { status: 401 });
+    return handleInternalApiError(error);
+  }
+}
+
+const createConvSchema = z.object({
+  contactId: z.string().uuid(),
+  channelId: z.string().uuid().optional(),
+});
+
+/**
+ * Finds or creates a conversation for a contact on a workspace channel.
+ */
+export async function POST(request: Request) {
+  try {
+    const ctx = await requireWorkspaceRole("agent");
+    const body = await request.json().catch(() => null);
+    const parsed = createConvSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Invalid conversation payload" }, { status: 400 });
     }
-    if (error instanceof ForbiddenError) {
-      return NextResponse.json({ error: error.message }, { status: 403 });
+
+    const db = getDb();
+    const [contact] = await db
+      .select({ id: contacts.id })
+      .from(contacts)
+      .where(and(eq(contacts.id, parsed.data.contactId), eq(contacts.workspaceId, ctx.workspaceId)))
+      .limit(1);
+
+    if (!contact) {
+      return NextResponse.json({ error: "Contact not found" }, { status: 404 });
     }
-    throw error;
+
+    const [channel] = await db
+      .select({ id: channels.id })
+      .from(channels)
+      .where(
+        parsed.data.channelId
+          ? and(eq(channels.id, parsed.data.channelId), eq(channels.workspaceId, ctx.workspaceId))
+          : eq(channels.workspaceId, ctx.workspaceId),
+      )
+      .limit(1);
+
+    if (!channel) {
+      return NextResponse.json(
+        { error: "Connect a WhatsApp channel in Settings first" },
+        { status: 400 },
+      );
+    }
+
+    const [existing] = await db
+      .select()
+      .from(conversations)
+      .where(
+        and(
+          eq(conversations.workspaceId, ctx.workspaceId),
+          eq(conversations.channelId, channel.id),
+          eq(conversations.contactId, contact.id),
+        ),
+      )
+      .limit(1);
+
+    if (existing) {
+      return NextResponse.json({ conversation: existing });
+    }
+
+    const [created] = await db
+      .insert(conversations)
+      .values({
+        workspaceId: ctx.workspaceId,
+        channelId: channel.id,
+        contactId: contact.id,
+      })
+      .returning();
+
+    return NextResponse.json({ conversation: created }, { status: 201 });
+  } catch (error) {
+    return handleInternalApiError(error);
   }
 }
