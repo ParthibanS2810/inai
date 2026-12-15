@@ -37,7 +37,9 @@ export async function GET(request: Request) {
         conversationId: deals.conversationId,
         contactName: contacts.name,
         contactPhone: contacts.phone,
+        closedAt: deals.closedAt,
         createdAt: deals.createdAt,
+        updatedAt: deals.updatedAt,
       })
       .from(deals)
       .leftJoin(contacts, eq(deals.contactId, contacts.id))
