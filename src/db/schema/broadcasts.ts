@@ -64,6 +64,7 @@ export const broadcasts = pgTable(
     readCount: integer("read_count").notNull().default(0),
     failedCount: integer("failed_count").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
     completedAt: timestamp("completed_at", { withTimezone: true }),
   },
   (table) => [index("idx_broadcasts_workspace").on(table.workspaceId, table.createdAt)],
