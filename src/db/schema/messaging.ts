@@ -152,11 +152,18 @@ export const quickReplies = pgTable(
       .references(() => organization.id, { onDelete: "cascade" }),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     title: text("title").notNull(),
+    shortcut: text("shortcut"),
+    category: text("category"),
     kind: text("kind").notNull().default("text"),
     contentText: text("content_text"),
     interactivePayload: jsonb("interactive_payload").$type<Record<string, unknown>>(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("idx_quick_replies_workspace").on(table.workspaceId)],
+  (table) => [
+    index("idx_quick_replies_workspace").on(table.workspaceId),
+    uniqueIndex("idx_quick_replies_workspace_shortcut")
+      .on(table.workspaceId, table.shortcut)
+      .where(sql`${table.shortcut} IS NOT NULL`),
+  ],
 );
