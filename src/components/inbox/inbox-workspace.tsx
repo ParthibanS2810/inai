@@ -12,10 +12,21 @@ import {
   Sparkles,
   Tag,
   X,
+  Zap,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import {
+  QuickReplyManagerModal,
+  QuickReplyPopover,
+} from "@/components/inbox/quick-reply-picker";
 import { useRealtimeStream } from "@/hooks/use-realtime-stream";
+import {
+  extractSlashQuery,
+  filterQuickReplies,
+  renderQuickReply,
+  type QuickReplyItem,
+} from "@/lib/quick-replies";
 import { cn } from "@/lib/utils";
 
 interface ConversationItem {
@@ -84,6 +95,9 @@ export function InboxWorkspace({
   const [draft, setDraft] = useState("");
   const [noteBody, setNoteBody] = useState("");
   const [showTemplates, setShowTemplates] = useState(false);
+  const [showQuickReplies, setShowQuickReplies] = useState(false);
+  const [showQuickReplyManager, setShowQuickReplyManager] = useState(false);
+  const [quickReplyIndex, setQuickReplyIndex] = useState(0);
 
   const { data: convData, isLoading: convLoading } = useQuery<{
     conversations: ConversationItem[];
@@ -159,6 +173,36 @@ export function InboxWorkspace({
       return res.json();
     },
   });
+
+  const slashQuery = extractSlashQuery(draft);
+  const quickRepliesOpen = canSend && (showQuickReplies || slashQuery !== null);
+
+  const { data: quickRepliesData } = useQuery<{ quickReplies: QuickReplyItem[] }>({
+    queryKey: ["quick-replies"],
+    enabled: quickRepliesOpen || showQuickReplyManager,
+    queryFn: async () => {
+      const res = await fetch("/api/internal/quick-replies");
+      if (!res.ok) throw new Error("Failed to load quick replies");
+      return res.json();
+    },
+  });
+
+  const filteredQuickReplies = filterQuickReplies(
+    quickRepliesData?.quickReplies ?? [],
+    slashQuery ?? "",
+  );
+
+  function handleInsertQuickReply(item: QuickReplyItem) {
+    if (!item.contentText) return;
+    const interpolated = renderQuickReply(item.contentText, {
+      contactName: activeConv?.contactName,
+      contactPhone: activeConv?.contactPhone,
+      contactEmail: activeConv?.contactEmail,
+    });
+    setDraft(interpolated);
+    setShowQuickReplies(false);
+    setQuickReplyIndex(0);
+  }
 
   const sendMutation = useMutation({
     mutationFn: async (payload: {
@@ -662,6 +706,23 @@ export function InboxWorkspace({
               </div>
             )}
 
+            {quickRepliesOpen && (
+              <QuickReplyPopover
+                items={filteredQuickReplies}
+                highlightedIndex={
+                  filteredQuickReplies.length > 0
+                    ? Math.min(quickReplyIndex, filteredQuickReplies.length - 1)
+                    : 0
+                }
+                onSelect={handleInsertQuickReply}
+                onClose={() => {
+                  setShowQuickReplies(false);
+                  if (slashQuery !== null) setDraft("");
+                }}
+                onOpenManager={() => setShowQuickReplyManager(true)}
+              />
+            )}
+
             <form
               onSubmit={handleSend}
               className="flex items-center gap-2 border-t border-zinc-200/80 bg-white p-3 dark:border-zinc-800/80 dark:bg-zinc-900/50"
@@ -670,7 +731,23 @@ export function InboxWorkspace({
                 <>
                   <button
                     type="button"
-                    onClick={() => setShowTemplates((v) => !v)}
+                    onClick={() => {
+                      setShowQuickReplies((v) => !v);
+                      setShowTemplates(false);
+                      setQuickReplyIndex(0);
+                    }}
+                    title="Quick replies (/)"
+                    className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                  >
+                    <Zap className="h-3.5 w-3.5 text-emerald-600" strokeWidth={1.5} />
+                    Quick
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowTemplates((v) => !v);
+                      setShowQuickReplies(false);
+                    }}
                     title="Send template"
                     className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                   >
@@ -691,9 +768,37 @@ export function InboxWorkspace({
               )}
               <input
                 value={draft}
-                onChange={(e) => setDraft(e.target.value)}
+                onChange={(e) => {
+                  setDraft(e.target.value);
+                  setQuickReplyIndex(0);
+                }}
+                onKeyDown={(e) => {
+                  if (!quickRepliesOpen || filteredQuickReplies.length === 0) return;
+                  if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    setQuickReplyIndex((i) => (i + 1) % filteredQuickReplies.length);
+                  } else if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    setQuickReplyIndex(
+                      (i) => (i - 1 + filteredQuickReplies.length) % filteredQuickReplies.length,
+                    );
+                  } else if (e.key === "Enter" && slashQuery !== null) {
+                    e.preventDefault();
+                    const chosen =
+                      filteredQuickReplies[
+                        Math.min(quickReplyIndex, filteredQuickReplies.length - 1)
+                      ];
+                    if (chosen) handleInsertQuickReply(chosen);
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    setShowQuickReplies(false);
+                    if (slashQuery !== null) setDraft("");
+                  }
+                }}
                 disabled={!canSend}
-                placeholder={canSend ? "Reply on WhatsApp..." : "Read-only viewer role"}
+                placeholder={
+                  canSend ? "Reply on WhatsApp or type / for quick replies..." : "Read-only viewer role"
+                }
                 className="flex-1 rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-sm outline-none transition focus:border-emerald-600 dark:border-zinc-700"
               />
               <button
@@ -823,6 +928,12 @@ export function InboxWorkspace({
             )}
           </div>
         </aside>
+      )}
+      {showQuickReplyManager && (
+        <QuickReplyManagerModal
+          items={quickRepliesData?.quickReplies ?? []}
+          onClose={() => setShowQuickReplyManager(false)}
+        />
       )}
     </div>
   );
