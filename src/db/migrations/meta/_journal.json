@@ -43,6 +43,13 @@
       "when": 1797358367899,
       "tag": "0005_short_white_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798275737849,
+      "tag": "0006_complex_solo",
+      "breakpoints": true
     }
   ]
 }
