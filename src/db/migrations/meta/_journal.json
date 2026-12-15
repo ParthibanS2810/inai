@@ -36,6 +36,13 @@
       "when": 1796497279863,
       "tag": "0004_neat_cyclops",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797358367899,
+      "tag": "0005_short_white_queen",
+      "breakpoints": true
     }
   ]
 }
