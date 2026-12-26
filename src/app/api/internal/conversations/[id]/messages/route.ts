@@ -5,10 +5,7 @@ import { messages } from "@/db/schema";
 import { decodeCursor, encodeCursor } from "@/lib/pagination";
 import { ForbiddenError, requireWorkspaceRole, UnauthorizedError } from "@/lib/workspace";
 
-export async function GET(
-  request: Request,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const ctx = await requireWorkspaceRole("viewer");
     const { id: conversationId } = await context.params;

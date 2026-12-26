@@ -17,12 +17,7 @@ const RIGHT_BUBBLE_PATH =
 /**
  * Official Inai (இணை) interlocking WhatsApp bubbles + Dual-Node Sync core mark.
  */
-export function InaiLogo({
-  className,
-  size = 34,
-  showWordmark = true,
-  subtitle,
-}: InaiLogoProps) {
+export function InaiLogo({ className, size = 34, showWordmark = true, subtitle }: InaiLogoProps) {
   const uid = useId().replace(/:/g, "");
   const leftGradId = `${uid}-leftGrad`;
   const rightGradId = `${uid}-rightGrad`;

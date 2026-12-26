@@ -1,4 +1,3 @@
-
 <p align="center">
   <img src="./public/brand/inai-social-banner.svg" alt="Inai (இணை) — Connect, Sync, Pair" width="840" />
 </p>
@@ -9,7 +8,7 @@
 
 ## Overview
 
-**Inai** (*இணை* — *connect · sync · pair*) unifies customer conversations, contact management, Kanban sales pipelines, template broadcasts, visual workflow automations, an AI Copilot with hybrid RAG, a public REST API (`/api/v1`), and an MCP server (`mcp/`) into one self-hosted platform.
+**Inai** (_இணை_ — _connect · sync · pair_) unifies customer conversations, contact management, Kanban sales pipelines, template broadcasts, visual workflow automations, an AI Copilot with hybrid RAG, a public REST API (`/api/v1`), and an MCP server (`mcp/`) into one self-hosted platform.
 
 ## Core Capabilities
 

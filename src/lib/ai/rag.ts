@@ -34,10 +34,7 @@ export async function retrieveKnowledgeContext(
       .select({ content: aiKnowledgeChunks.content })
       .from(aiKnowledgeChunks)
       .where(
-        and(
-          eq(aiKnowledgeChunks.workspaceId, workspaceId),
-          isNotNull(aiKnowledgeChunks.embedding),
-        ),
+        and(eq(aiKnowledgeChunks.workspaceId, workspaceId), isNotNull(aiKnowledgeChunks.embedding)),
       )
       .orderBy(cosineDistance(aiKnowledgeChunks.embedding, queryEmbedding))
       .limit(limit);

@@ -58,14 +58,12 @@ export function RingGauge({
           </defs>
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="tabular-nums text-base font-semibold">{valueText}</span>
+          <span className="text-base font-semibold tabular-nums">{valueText}</span>
         </div>
       </div>
       <div>
         <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">{label}</p>
-        <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400">
-          SSE + BullMQ active
-        </p>
+        <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400">SSE + BullMQ active</p>
       </div>
     </div>
   );
@@ -91,7 +89,7 @@ export function ActivityBars({ values }: { values: number[] }) {
                 title={`${days[idx]}: ${v}`}
               />
             </div>
-            <span className="tabular-nums text-[10px] font-medium text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200">
+            <span className="text-[10px] font-medium text-zinc-400 tabular-nums group-hover:text-zinc-700 dark:group-hover:text-zinc-200">
               {days[idx]}
             </span>
           </div>

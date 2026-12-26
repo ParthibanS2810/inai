@@ -91,12 +91,18 @@ export async function POST(request: Request) {
       .select({ id: contacts.id })
       .from(contacts)
       .where(
-        and(eq(contacts.workspaceId, ctx.workspaceId), eq(contacts.phoneNormalized, phoneNormalized)),
+        and(
+          eq(contacts.workspaceId, ctx.workspaceId),
+          eq(contacts.phoneNormalized, phoneNormalized),
+        ),
       )
       .limit(1);
 
     if (existing.length > 0) {
-      return NextResponse.json({ error: "Contact with this phone already exists" }, { status: 409 });
+      return NextResponse.json(
+        { error: "Contact with this phone already exists" },
+        { status: 409 },
+      );
     }
 
     const [created] = await db

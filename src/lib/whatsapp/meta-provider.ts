@@ -180,7 +180,10 @@ export class MetaCloudProvider implements WhatsAppProvider {
     });
 
     if (!metaRes.ok) {
-      throw new MetaApiError(`Failed to resolve media metadata (${metaRes.status})`, metaRes.status);
+      throw new MetaApiError(
+        `Failed to resolve media metadata (${metaRes.status})`,
+        metaRes.status,
+      );
     }
 
     const metaJson = (await metaRes.json()) as { url?: string; mime_type?: string };
@@ -203,7 +206,8 @@ export class MetaCloudProvider implements WhatsAppProvider {
 
     return {
       buffer: buf,
-      mimeType: metaJson.mime_type ?? binRes.headers.get("content-type") ?? "application/octet-stream",
+      mimeType:
+        metaJson.mime_type ?? binRes.headers.get("content-type") ?? "application/octet-stream",
     };
   }
 
@@ -286,8 +290,15 @@ function parseMetaMessage(
     return { ...base, contentType: "text", contentText: textObj?.body ?? "" };
   }
 
-  if (rawType === "image" || rawType === "video" || rawType === "document" || rawType === "audio" || rawType === "sticker") {
-    const mediaObj = msg[rawType] as { id?: string; mime_type?: string; caption?: string } | undefined;
+  if (
+    rawType === "image" ||
+    rawType === "video" ||
+    rawType === "document" ||
+    rawType === "audio" ||
+    rawType === "sticker"
+  ) {
+    const mediaObj = msg[rawType] as
+      { id?: string; mime_type?: string; caption?: string } | undefined;
     return {
       ...base,
       contentType: rawType as MessageContentType,
@@ -298,10 +309,12 @@ function parseMetaMessage(
   }
 
   if (rawType === "interactive") {
-    const inter = msg.interactive as {
-      button_reply?: { id?: string; title?: string };
-      list_reply?: { id?: string; title?: string };
-    } | undefined;
+    const inter = msg.interactive as
+      | {
+          button_reply?: { id?: string; title?: string };
+          list_reply?: { id?: string; title?: string };
+        }
+      | undefined;
     const reply = inter?.button_reply ?? inter?.list_reply;
     return {
       ...base,
@@ -337,7 +350,9 @@ function parseMetaStatus(
 
   const tsSec = Number(st.timestamp);
   const timestamp = Number.isFinite(tsSec) && tsSec > 0 ? new Date(tsSec * 1000) : new Date();
-  const errors = Array.isArray(st.errors) ? (st.errors[0] as Record<string, unknown> | undefined) : undefined;
+  const errors = Array.isArray(st.errors)
+    ? (st.errors[0] as Record<string, unknown> | undefined)
+    : undefined;
 
   return {
     externalChannelId: channelId,

@@ -14,10 +14,7 @@ const patchContactSchema = z.object({
   company: z.string().trim().max(120).nullable().optional(),
 });
 
-export async function PATCH(
-  request: Request,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const ctx = await requireWorkspaceRole("agent");
     const { id } = await context.params;
@@ -61,10 +58,7 @@ export async function PATCH(
   }
 }
 
-export async function DELETE(
-  _request: Request,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function DELETE(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const ctx = await requireWorkspaceRole("agent");
     const { id } = await context.params;

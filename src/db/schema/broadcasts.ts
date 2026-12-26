@@ -35,11 +35,7 @@ export const messageTemplates = pgTable(
   },
   (table) => [
     index("idx_templates_workspace").on(table.workspaceId),
-    uniqueIndex("idx_templates_channel_name_lang").on(
-      table.channelId,
-      table.name,
-      table.language,
-    ),
+    uniqueIndex("idx_templates_channel_name_lang").on(table.channelId, table.name, table.language),
   ],
 );
 

@@ -4,10 +4,7 @@ import { getDb } from "@/db";
 import { apiKeys } from "@/db/schema";
 import { ForbiddenError, requireWorkspaceRole, UnauthorizedError } from "@/lib/workspace";
 
-export async function DELETE(
-  _request: Request,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function DELETE(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const ctx = await requireWorkspaceRole("admin");
     const { id } = await context.params;

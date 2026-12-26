@@ -181,10 +181,9 @@ export function InboxWorkspace({
     },
     onMutate: async (payload) => {
       await queryClient.cancelQueries({ queryKey: ["messages", payload.conversationId] });
-      const prev = queryClient.getQueryData<{ messages: MessageItem[]; nextCursor: string | null }>([
-        "messages",
-        payload.conversationId,
-      ]);
+      const prev = queryClient.getQueryData<{ messages: MessageItem[]; nextCursor: string | null }>(
+        ["messages", payload.conversationId],
+      );
       const optimistic: MessageItem = {
         id: `temp-${Date.now()}`,
         direction: "outbound",
@@ -380,7 +379,7 @@ export function InboxWorkspace({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search conversations"
-              className="w-full rounded-lg border border-zinc-200 bg-transparent py-1.5 pr-2.5 pl-8 text-xs outline-none transition focus:border-emerald-600 dark:border-zinc-700"
+              className="w-full rounded-lg border border-zinc-200 bg-transparent py-1.5 pr-2.5 pl-8 text-xs transition outline-none focus:border-emerald-600 dark:border-zinc-700"
             />
           </div>
 
@@ -439,7 +438,7 @@ export function InboxWorkspace({
                         {conv.contactName || conv.contactPhone}
                       </span>
                       {conv.unreadCount > 0 && (
-                        <span className="tabular-nums rounded-full bg-emerald-600 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                        <span className="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[10px] font-medium text-white tabular-nums">
                           {conv.unreadCount}
                         </span>
                       )}
@@ -476,7 +475,7 @@ export function InboxWorkspace({
                 <p className="text-sm font-semibold">
                   {activeConv.contactName || activeConv.contactPhone}
                 </p>
-                <p className="tabular-nums text-xs text-zinc-500">
+                <p className="text-xs text-zinc-500 tabular-nums">
                   {activeConv.contactPhone} · {activeConv.channelName}
                 </p>
               </div>
@@ -594,7 +593,7 @@ export function InboxWorkspace({
                           {msg.errorTitle}
                         </p>
                       )}
-                      <div className="tabular-nums mt-1 flex items-center justify-end gap-1 text-[10px] opacity-75">
+                      <div className="mt-1 flex items-center justify-end gap-1 text-[10px] tabular-nums opacity-75">
                         <span>
                           {new Date(msg.createdAt).toLocaleTimeString([], {
                             hour: "2-digit",
@@ -694,7 +693,7 @@ export function InboxWorkspace({
                 onChange={(e) => setDraft(e.target.value)}
                 disabled={!canSend}
                 placeholder={canSend ? "Reply on WhatsApp..." : "Read-only viewer role"}
-                className="flex-1 rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-sm outline-none transition focus:border-emerald-600 dark:border-zinc-700"
+                className="flex-1 rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-sm transition outline-none focus:border-emerald-600 dark:border-zinc-700"
               />
               <button
                 type="submit"
@@ -720,7 +719,7 @@ export function InboxWorkspace({
             </div>
             <div>
               <dt className="text-zinc-400">Phone</dt>
-              <dd className="tabular-nums font-mono">{activeConv.contactPhone || "—"}</dd>
+              <dd className="font-mono tabular-nums">{activeConv.contactPhone || "—"}</dd>
             </div>
             <div>
               <dt className="text-zinc-400">Email</dt>
@@ -810,7 +809,7 @@ export function InboxWorkspace({
                   value={noteBody}
                   onChange={(e) => setNoteBody(e.target.value)}
                   placeholder="Add an internal note..."
-                  className="w-full rounded-lg border border-zinc-200 bg-transparent p-2 text-xs outline-none transition focus:border-emerald-600 dark:border-zinc-700"
+                  className="w-full rounded-lg border border-zinc-200 bg-transparent p-2 text-xs transition outline-none focus:border-emerald-600 dark:border-zinc-700"
                 />
                 <button
                   type="submit"

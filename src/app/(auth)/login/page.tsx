@@ -46,7 +46,10 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300" htmlFor="email">
+              <label
+                className="text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                htmlFor="email"
+              >
                 Email address
               </label>
               <input
@@ -55,7 +58,7 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200/90 bg-white/70 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 dark:border-zinc-700 dark:bg-zinc-900/60"
+                className="w-full rounded-xl border border-zinc-200/90 bg-white/70 px-3.5 py-2.5 text-sm transition outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 dark:border-zinc-700 dark:bg-zinc-900/60"
                 placeholder="you@company.com"
               />
             </div>
@@ -73,7 +76,7 @@ export default function LoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200/90 bg-white/70 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 dark:border-zinc-700 dark:bg-zinc-900/60"
+                className="w-full rounded-xl border border-zinc-200/90 bg-white/70 px-3.5 py-2.5 text-sm transition outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 dark:border-zinc-700 dark:bg-zinc-900/60"
                 placeholder="••••••••"
               />
             </div>

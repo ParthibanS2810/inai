@@ -13,10 +13,7 @@ const patchSchema = z.object({
   markRead: z.boolean().optional(),
 });
 
-export async function PATCH(
-  request: Request,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const ctx = await requireWorkspaceRole("agent");
     const { id } = await context.params;

@@ -39,10 +39,7 @@ export async function GET() {
         })
         .from(invitation)
         .where(
-          and(
-            eq(invitation.organizationId, ctx.workspaceId),
-            eq(invitation.status, "pending"),
-          ),
+          and(eq(invitation.organizationId, ctx.workspaceId), eq(invitation.status, "pending")),
         ),
     ]);
 
@@ -71,9 +68,7 @@ export async function PATCH(request: Request) {
     const [target] = await db
       .select({ id: member.id, role: member.role })
       .from(member)
-      .where(
-        and(eq(member.id, parsed.data.memberId), eq(member.organizationId, ctx.workspaceId)),
-      )
+      .where(and(eq(member.id, parsed.data.memberId), eq(member.organizationId, ctx.workspaceId)))
       .limit(1);
 
     if (!target) {

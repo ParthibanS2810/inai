@@ -325,9 +325,7 @@ export function BroadcastsPanel({
       {detailData && (
         <div className="glass-panel space-y-3 rounded-2xl p-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold">
-              Delivery Report: {detailData.broadcast.name}
-            </h3>
+            <h3 className="text-sm font-semibold">Delivery Report: {detailData.broadcast.name}</h3>
             <button
               type="button"
               onClick={() => setSelectedBroadcastId(null)}

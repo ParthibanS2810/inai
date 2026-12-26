@@ -66,13 +66,18 @@ export async function POST(request: Request) {
 
     const recipient = conv.contactPhone || conv.contactWaUserId;
     if (!recipient) {
-      return NextResponse.json({ error: "Contact has no reachable phone or BSUID" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Contact has no reachable phone or BSUID" },
+        { status: 400 },
+      );
     }
 
     const preview =
       parsed.data.text ??
       parsed.data.caption ??
-      (parsed.data.templateName ? `[template: ${parsed.data.templateName}]` : `[${parsed.data.type}]`);
+      (parsed.data.templateName
+        ? `[template: ${parsed.data.templateName}]`
+        : `[${parsed.data.type}]`);
 
     const [msgRow] = await db
       .insert(messages)

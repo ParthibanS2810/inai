@@ -22,10 +22,5 @@ export default async function AiPage() {
     .where(eq(aiConfigs.workspaceId, ctx.workspaceId))
     .limit(1);
 
-  return (
-    <AiCopilotPanel
-      initialConfig={config ?? null}
-      canManage={canManageChannels(ctx.role)}
-    />
-  );
+  return <AiCopilotPanel initialConfig={config ?? null} canManage={canManageChannels(ctx.role)} />;
 }

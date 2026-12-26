@@ -103,10 +103,7 @@ export function WorkspaceSidebar({ workspaceName, userEmail, role }: SidebarProp
                     )}
                   >
                     <Icon
-                      className={cn(
-                        "h-4 w-4 shrink-0",
-                        active ? "text-white" : "text-zinc-400",
-                      )}
+                      className={cn("h-4 w-4 shrink-0", active ? "text-white" : "text-zinc-400")}
                       strokeWidth={1.5}
                     />
                     <span>{label}</span>
@@ -158,10 +155,7 @@ export function WorkspaceSidebar({ workspaceName, userEmail, role }: SidebarProp
           className="fixed inset-0 z-50 flex bg-black/40 backdrop-blur-xs md:hidden"
           onClick={() => setMobileOpen(false)}
         >
-          <aside
-            className="glass-panel w-64 p-4"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <aside className="glass-panel w-64 p-4" onClick={(e) => e.stopPropagation()}>
             {navContent}
           </aside>
         </div>

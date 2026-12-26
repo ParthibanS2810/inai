@@ -30,10 +30,7 @@ export async function processInboundWebhook(data: InboundWebhookJobData): Promis
   }
 }
 
-async function applyInboundStatus(
-  providerName: string,
-  event: InboundStatusEvent,
-): Promise<void> {
+async function applyInboundStatus(providerName: string, event: InboundStatusEvent): Promise<void> {
   const db = getDb();
   const [channel] = await db
     .select({ id: channels.id, workspaceId: channels.workspaceId })
@@ -154,7 +151,11 @@ async function applyInboundMessage(
           emoji: event.reactionEmoji,
         })
         .onConflictDoUpdate({
-          target: [messageReactions.messageId, messageReactions.actorType, messageReactions.actorId],
+          target: [
+            messageReactions.messageId,
+            messageReactions.actorType,
+            messageReactions.actorId,
+          ],
           set: { emoji: event.reactionEmoji },
         });
     }
@@ -178,11 +179,7 @@ async function applyInboundMessage(
   );
 
   // Resolve or create conversation
-  const conversationId = await findOrCreateConversation(
-    channel.workspaceId,
-    channel.id,
-    contactId,
-  );
+  const conversationId = await findOrCreateConversation(channel.workspaceId, channel.id, contactId);
 
   // Idempotent message insert
   const inserted = await db
@@ -196,7 +193,8 @@ async function applyInboundMessage(
       senderType: "contact",
       senderId: contactId,
       contentType: event.contentType,
-      contentText: event.contentText ?? (event.unsupportedReason ? `[${event.unsupportedReason}]` : null),
+      contentText:
+        event.contentText ?? (event.unsupportedReason ? `[${event.unsupportedReason}]` : null),
       mediaUrl: event.mediaId ? `/api/internal/media/${channel.id}/${event.mediaId}` : null,
       replyToExternalId: event.replyToExternalId ?? null,
       status: "delivered",

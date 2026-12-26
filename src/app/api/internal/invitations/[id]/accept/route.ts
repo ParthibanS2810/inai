@@ -6,10 +6,7 @@ import { getDb } from "@/db";
 import { invitation, member, session as sessionTable } from "@/db/schema";
 import { getAuth } from "@/lib/auth";
 
-export async function POST(
-  _request: Request,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function POST(_request: Request, context: { params: Promise<{ id: string }> }) {
   const reqHeaders = await headers();
   const authSession = await getAuth().api.getSession({ headers: reqHeaders });
   if (!authSession?.user) {

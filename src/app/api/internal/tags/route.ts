@@ -7,7 +7,10 @@ import { ForbiddenError, requireWorkspaceRole, UnauthorizedError } from "@/lib/w
 
 const tagSchema = z.object({
   name: z.string().trim().min(1).max(40),
-  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#10b981"),
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .default("#10b981"),
 });
 
 export async function GET() {

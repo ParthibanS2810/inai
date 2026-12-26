@@ -59,9 +59,7 @@ export function WebhooksPanel({
       return;
     }
     setWebhooks((prev) =>
-      prev.map((w) =>
-        w.id === item.id ? { ...w, isActive: !w.isActive, failureCount: 0 } : w,
-      ),
+      prev.map((w) => (w.id === item.id ? { ...w, isActive: !w.isActive, failureCount: 0 } : w)),
     );
   }
 
@@ -86,7 +84,7 @@ export function WebhooksPanel({
           <p className="font-semibold text-emerald-800 dark:text-emerald-300">
             Copy your signing secret now (used in X-Inai-Signature):
           </p>
-          <code className="mt-1 block break-all font-mono text-emerald-900 dark:text-emerald-200">
+          <code className="mt-1 block font-mono break-all text-emerald-900 dark:text-emerald-200">
             {newSecret}
           </code>
         </div>

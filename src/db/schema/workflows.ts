@@ -51,7 +51,11 @@ export const workflows = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    index("idx_workflows_workspace_active").on(table.workspaceId, table.isActive, table.triggerType),
+    index("idx_workflows_workspace_active").on(
+      table.workspaceId,
+      table.isActive,
+      table.triggerType,
+    ),
   ],
 );
 

@@ -53,7 +53,7 @@ export default function OnboardingPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Sales & Support"
-            className="w-full rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 dark:border-zinc-700"
+            className="w-full rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-sm transition outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 dark:border-zinc-700"
           />
           <button
             type="submit"

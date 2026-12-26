@@ -29,9 +29,7 @@ const DEFAULT_NODES: WorkflowNodeDef[] = [
   },
 ];
 
-const DEFAULT_EDGES: WorkflowEdgeDef[] = [
-  { id: "e-1", source: "trigger-1", target: "send-1" },
-];
+const DEFAULT_EDGES: WorkflowEdgeDef[] = [{ id: "e-1", source: "trigger-1", target: "send-1" }];
 
 export async function GET() {
   try {

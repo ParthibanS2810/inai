@@ -31,7 +31,7 @@ export function AuthShowcase() {
 
       {/* 3D floating preview stack */}
       <div className="animate-inai-float relative z-10 my-8 space-y-3 [perspective:1000px]">
-        <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-xl shadow-xl">
+        <div className="rounded-2xl border border-white/15 bg-white/10 p-4 shadow-xl backdrop-blur-xl">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">

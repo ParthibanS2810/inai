@@ -77,7 +77,7 @@ export function ApiKeysPanel({
           <p className="font-semibold text-emerald-800 dark:text-emerald-300">
             Copy your API key now — it will not be shown again:
           </p>
-          <code className="mt-1 block break-all font-mono text-emerald-900 dark:text-emerald-200">
+          <code className="mt-1 block font-mono break-all text-emerald-900 dark:text-emerald-200">
             {newRawKey}
           </code>
         </div>

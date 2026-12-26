@@ -70,10 +70,7 @@ export interface ProviderCredentials {
 
 export interface WhatsAppProvider {
   readonly providerName: "meta_cloud" | "evolution";
-  sendMessage(
-    creds: ProviderCredentials,
-    input: OutboundSendInput,
-  ): Promise<OutboundSendResult>;
+  sendMessage(creds: ProviderCredentials, input: OutboundSendInput): Promise<OutboundSendResult>;
   sendReaction(
     creds: ProviderCredentials,
     to: string,

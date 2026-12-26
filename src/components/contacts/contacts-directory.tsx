@@ -197,7 +197,7 @@ export function ContactsDirectory({ canEdit }: { canEdit: boolean }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search contacts"
-              className="w-64 rounded-xl border border-zinc-200 bg-white/80 py-1.5 pr-3 pl-8 text-sm outline-none transition focus:border-emerald-600 dark:border-zinc-800 dark:bg-zinc-900/50"
+              className="w-64 rounded-xl border border-zinc-200 bg-white/80 py-1.5 pr-3 pl-8 text-sm transition outline-none focus:border-emerald-600 dark:border-zinc-800 dark:bg-zinc-900/50"
             />
           </div>
         </div>
@@ -327,7 +327,7 @@ export function ContactsDirectory({ canEdit }: { canEdit: boolean }) {
                       <span className="font-medium">{c.name}</span>
                     </div>
                   </td>
-                  <td className="tabular-nums px-4 py-3 font-mono text-xs">{c.phone}</td>
+                  <td className="px-4 py-3 font-mono text-xs tabular-nums">{c.phone}</td>
                   <td className="px-4 py-3 text-xs text-zinc-500">{c.email ?? "—"}</td>
                   <td className="px-4 py-3 text-xs text-zinc-500">{c.company ?? "—"}</td>
                   <td className="px-4 py-3 text-right">

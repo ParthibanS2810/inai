@@ -57,9 +57,7 @@ export async function POST(request: Request) {
     const [ch] = await db
       .select({ id: channels.id })
       .from(channels)
-      .where(
-        and(eq(channels.id, parsed.data.channelId), eq(channels.workspaceId, ctx.workspaceId)),
-      )
+      .where(and(eq(channels.id, parsed.data.channelId), eq(channels.workspaceId, ctx.workspaceId)))
       .limit(1);
 
     if (!ch) {

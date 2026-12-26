@@ -49,9 +49,7 @@ function DealCard({ deal, isOverlay = false }: { deal: DealItem; isOverlay?: boo
     data: { deal },
   });
 
-  const style = transform
-    ? { transform: CSS.Translate.toString(transform) }
-    : undefined;
+  const style = transform ? { transform: CSS.Translate.toString(transform) } : undefined;
 
   return (
     <div
@@ -76,13 +74,7 @@ function DealCard({ deal, isOverlay = false }: { deal: DealItem; isOverlay?: boo
   );
 }
 
-function StageColumn({
-  stage,
-  deals,
-}: {
-  stage: StageItem;
-  deals: DealItem[];
-}) {
+function StageColumn({ stage, deals }: { stage: StageItem; deals: DealItem[] }) {
   const { setNodeRef, isOver } = useDroppable({ id: stage.id });
   const totalValue = deals.reduce((sum, d) => sum + Number(d.value), 0);
 
@@ -95,13 +87,10 @@ function StageColumn({
     >
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span
-            className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: stage.color }}
-          />
+          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: stage.color }} />
           <h3 className="text-xs font-semibold text-zinc-700 dark:text-zinc-200">{stage.name}</h3>
         </div>
-        <span className="tabular-nums text-[11px] text-zinc-500">
+        <span className="text-[11px] text-zinc-500 tabular-nums">
           {deals.length} · ${totalValue.toLocaleString()}
         </span>
       </div>
@@ -121,9 +110,7 @@ export function PipelineBoard({ canEdit }: { canEdit: boolean }) {
   const [title, setTitle] = useState("");
   const [value, setValue] = useState("0");
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-  );
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
   const { data: pipelineData } = useQuery<{
     pipelines: PipelineItem[];
@@ -292,17 +279,11 @@ export function PipelineBoard({ canEdit }: { canEdit: boolean }) {
       >
         <div className="flex gap-4 overflow-x-auto pb-4">
           {stages.map((stage) => (
-            <StageColumn
-              key={stage.id}
-              stage={stage}
-              deals={dealsByStage.get(stage.id) ?? []}
-            />
+            <StageColumn key={stage.id} stage={stage} deals={dealsByStage.get(stage.id) ?? []} />
           ))}
         </div>
 
-        <DragOverlay>
-          {activeDeal ? <DealCard deal={activeDeal} isOverlay /> : null}
-        </DragOverlay>
+        <DragOverlay>{activeDeal ? <DealCard deal={activeDeal} isOverlay /> : null}</DragOverlay>
       </DndContext>
     </div>
   );

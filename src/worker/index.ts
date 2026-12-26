@@ -96,7 +96,9 @@ function startWorkers() {
     console.error(`[worker:webhook] job ${job?.id} failed:`, err);
   });
 
-  console.log("[inai-worker] BullMQ workers online (inbound, outbound, broadcast, workflow, webhook)");
+  console.log(
+    "[inai-worker] BullMQ workers online (inbound, outbound, broadcast, workflow, webhook)",
+  );
 
   const shutdown = async () => {
     await Promise.all([

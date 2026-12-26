@@ -9,10 +9,7 @@ const assignSchema = z.object({
   tagId: z.string().uuid(),
 });
 
-export async function GET(
-  _request: Request,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const ctx = await requireWorkspaceRole("viewer");
     const { id: contactId } = await context.params;
@@ -36,10 +33,7 @@ export async function GET(
   }
 }
 
-export async function POST(
-  request: Request,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const ctx = await requireWorkspaceRole("agent");
     const { id: contactId } = await context.params;
@@ -77,10 +71,7 @@ export async function POST(
   }
 }
 
-export async function DELETE(
-  request: Request,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const ctx = await requireWorkspaceRole("agent");
     const { id: contactId } = await context.params;

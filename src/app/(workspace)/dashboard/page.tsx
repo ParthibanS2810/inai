@@ -96,10 +96,10 @@ export default async function DashboardPage() {
                 <Icon className="h-4 w-4" strokeWidth={1.5} />
               </span>
             </div>
-            <p className="tabular-nums mt-3 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+            <p className="mt-3 text-2xl font-semibold tracking-tight text-zinc-950 tabular-nums dark:text-zinc-50">
               {value}
             </p>
-            <p className="tabular-nums mt-1 text-xs text-zinc-500">{sub}</p>
+            <p className="mt-1 text-xs text-zinc-500 tabular-nums">{sub}</p>
           </TiltCard>
         ))}
       </div>
@@ -171,7 +171,9 @@ export default async function DashboardPage() {
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="text-sm font-semibold">Recent conversations</h2>
-            <p className="text-xs text-zinc-500">Latest customer threads across connected numbers</p>
+            <p className="text-xs text-zinc-500">
+              Latest customer threads across connected numbers
+            </p>
           </div>
           <Link
             href="/inbox"
@@ -213,7 +215,7 @@ export default async function DashboardPage() {
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   {c.unreadCount > 0 && (
-                    <span className="tabular-nums rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-medium text-white">
+                    <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-medium text-white tabular-nums">
                       {c.unreadCount}
                     </span>
                   )}

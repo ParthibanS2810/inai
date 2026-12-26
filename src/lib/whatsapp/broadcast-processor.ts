@@ -38,10 +38,7 @@ export async function processBroadcast(data: BroadcastJobData): Promise<void> {
     return;
   }
 
-  await db
-    .update(broadcasts)
-    .set({ status: "sending" })
-    .where(eq(broadcasts.id, campaign.id));
+  await db.update(broadcasts).set({ status: "sending" }).where(eq(broadcasts.id, campaign.id));
 
   const provider = getWhatsAppProvider(channel.provider);
   const accessToken = decryptSecret(channel.encryptedAccessToken);

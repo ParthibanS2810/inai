@@ -66,7 +66,10 @@ export default function SignupPage() {
 
           <form onSubmit={handleSubmit} className="space-y-3.5">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300" htmlFor="name">
+              <label
+                className="text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                htmlFor="name"
+              >
                 Full name
               </label>
               <input
@@ -74,7 +77,7 @@ export default function SignupPage() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200/90 bg-white/70 px-3.5 py-2 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 dark:border-zinc-700 dark:bg-zinc-900/60"
+                className="w-full rounded-xl border border-zinc-200/90 bg-white/70 px-3.5 py-2 text-sm transition outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 dark:border-zinc-700 dark:bg-zinc-900/60"
                 placeholder="Karthik Raja"
               />
             </div>
@@ -91,13 +94,16 @@ export default function SignupPage() {
                 required
                 value={workspaceName}
                 onChange={(e) => setWorkspaceName(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200/90 bg-white/70 px-3.5 py-2 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 dark:border-zinc-700 dark:bg-zinc-900/60"
+                className="w-full rounded-xl border border-zinc-200/90 bg-white/70 px-3.5 py-2 text-sm transition outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 dark:border-zinc-700 dark:bg-zinc-900/60"
                 placeholder="Acme Support"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300" htmlFor="email">
+              <label
+                className="text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                htmlFor="email"
+              >
                 Work email
               </label>
               <input
@@ -106,7 +112,7 @@ export default function SignupPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200/90 bg-white/70 px-3.5 py-2 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 dark:border-zinc-700 dark:bg-zinc-900/60"
+                className="w-full rounded-xl border border-zinc-200/90 bg-white/70 px-3.5 py-2 text-sm transition outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 dark:border-zinc-700 dark:bg-zinc-900/60"
                 placeholder="you@company.com"
               />
             </div>
@@ -125,7 +131,7 @@ export default function SignupPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200/90 bg-white/70 px-3.5 py-2 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 dark:border-zinc-700 dark:bg-zinc-900/60"
+                className="w-full rounded-xl border border-zinc-200/90 bg-white/70 px-3.5 py-2 text-sm transition outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 dark:border-zinc-700 dark:bg-zinc-900/60"
                 placeholder="••••••••"
               />
             </div>

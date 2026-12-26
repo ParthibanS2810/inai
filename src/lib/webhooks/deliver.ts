@@ -26,9 +26,7 @@ export async function enqueueWorkspaceWebhooks(
   const endpoints = await db
     .select({ id: webhookEndpoints.id, events: webhookEndpoints.events })
     .from(webhookEndpoints)
-    .where(
-      and(eq(webhookEndpoints.workspaceId, workspaceId), eq(webhookEndpoints.isActive, true)),
-    );
+    .where(and(eq(webhookEndpoints.workspaceId, workspaceId), eq(webhookEndpoints.isActive, true)));
 
   const matching = endpoints.filter(
     (ep) => ep.events.length === 0 || ep.events.includes(event) || ep.events.includes("*"),

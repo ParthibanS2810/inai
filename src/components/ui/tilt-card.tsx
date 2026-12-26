@@ -24,7 +24,9 @@ export function TiltCard({ children, className }: TiltCardProps) {
     const py = (e.clientY - rect.top) / rect.height;
     const rotateY = (px - 0.5) * 7;
     const rotateX = (0.5 - py) * 7;
-    setTransform(`perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.01,1.01,1.01)`);
+    setTransform(
+      `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.01,1.01,1.01)`,
+    );
     setGlowPos({ x: px * 100, y: py * 100, opacity: 1 });
   }
 

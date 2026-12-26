@@ -115,8 +115,7 @@ export function WorkflowsPanel({ canEdit }: { canEdit: boolean }) {
       })
     : null;
 
-  const selectedNode =
-    currentGraph?.nodes.find((n) => n.id === selectedNodeId) ?? null;
+  const selectedNode = currentGraph?.nodes.find((n) => n.id === selectedNodeId) ?? null;
 
   function updateActiveGraph(nodes: WorkflowNodeDef[], edges: WorkflowEdgeDef[]) {
     if (!activeWorkflow) return;
@@ -240,7 +239,7 @@ export function WorkflowsPanel({ canEdit }: { canEdit: boolean }) {
                     </button>
                   )}
                 </div>
-                <p className="tabular-nums mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-zinc-500 tabular-nums">
                   Trigger: {wf.triggerType} · Runs: {wf.executionCount}
                 </p>
               </div>

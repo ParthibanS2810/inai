@@ -4,10 +4,7 @@ import { getDb } from "@/db";
 import { broadcastRecipients, broadcasts } from "@/db/schema";
 import { ForbiddenError, requireWorkspaceRole, UnauthorizedError } from "@/lib/workspace";
 
-export async function GET(
-  _request: Request,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const ctx = await requireWorkspaceRole("viewer");
     const { id } = await context.params;

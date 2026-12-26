@@ -58,8 +58,7 @@ export function verifyMetaWebhookSignature(
   return secrets.some((secret) => {
     const expectedBuf = crypto.createHmac("sha256", secret).update(rawBody).digest();
     return (
-      expectedBuf.length === providedBuf.length &&
-      crypto.timingSafeEqual(expectedBuf, providedBuf)
+      expectedBuf.length === providedBuf.length && crypto.timingSafeEqual(expectedBuf, providedBuf)
     );
   });
 }

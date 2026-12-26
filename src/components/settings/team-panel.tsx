@@ -145,9 +145,7 @@ export function TeamPanel({ canManage }: { canManage: boolean }) {
             {canManage && m.role !== "owner" ? (
               <select
                 value={m.role}
-                onChange={(e) =>
-                  roleMutation.mutate({ memberId: m.id, newRole: e.target.value })
-                }
+                onChange={(e) => roleMutation.mutate({ memberId: m.id, newRole: e.target.value })}
                 className="rounded-lg border border-zinc-200 bg-transparent px-2 py-1 text-xs capitalize dark:border-zinc-700"
               >
                 <option value="admin">Admin</option>
