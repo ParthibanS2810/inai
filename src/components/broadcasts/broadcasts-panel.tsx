@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw, Send } from "lucide-react";
+import { CalendarClock, RefreshCw, RotateCcw, Send, Tag } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useRealtimeStream } from "@/hooks/use-realtime-stream";
@@ -9,6 +9,12 @@ import { useRealtimeStream } from "@/hooks/use-realtime-stream";
 interface ChannelOption {
   id: string;
   name: string;
+}
+
+interface TagOption {
+  id: string;
+  name: string;
+  color: string;
 }
 
 interface BroadcastItem {
@@ -20,6 +26,7 @@ interface BroadcastItem {
   totalRecipients: number;
   sentCount: number;
   failedCount: number;
+  scheduledAt: string | null;
   createdAt: string;
 }
 
@@ -37,11 +44,22 @@ export function BroadcastsPanel({
   const [name, setName] = useState("");
   const [templateName, setTemplateName] = useState("");
   const [templateLanguage, setTemplateLanguage] = useState("en_US");
-  const [audienceMode, setAudienceMode] = useState<"all_contacts" | "custom_phones">(
+  const [audienceMode, setAudienceMode] = useState<"all_contacts" | "custom_phones" | "tag">(
     "all_contacts",
   );
+  const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [phonesText, setPhonesText] = useState("");
+  const [scheduledAt, setScheduledAt] = useState("");
   const [selectedBroadcastId, setSelectedBroadcastId] = useState<string | null>(null);
+
+  const { data: tagsData } = useQuery<{ tags: TagOption[] }>({
+    queryKey: ["tags"],
+    queryFn: async () => {
+      const res = await fetch("/api/internal/tags");
+      if (!res.ok) throw new Error("Failed to load tags");
+      return res.json();
+    },
+  });
 
   const { data: templatesData } = useQuery<{
     templates: Array<{ id: string; name: string; language: string }>;
@@ -98,21 +116,48 @@ export function BroadcastsPanel({
           templateLanguage,
           audienceMode,
           ...(audienceMode === "custom_phones" ? { phones } : {}),
+          ...(audienceMode === "tag" ? { tagIds: selectedTagIds } : {}),
+          ...(scheduledAt ? { scheduledAt: new Date(scheduledAt).toISOString() } : {}),
         }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Failed to queue broadcast");
       return json;
     },
-    onSuccess: () => {
+    onSuccess: (json) => {
       setName("");
       setTemplateName("");
       setPhonesText("");
+      setSelectedTagIds([]);
+      setScheduledAt("");
       void queryClient.invalidateQueries({ queryKey: ["broadcasts"] });
-      toast.success("Broadcast queued in BullMQ");
+      toast.success(
+        json.broadcast?.status === "scheduled"
+          ? "Broadcast scheduled in BullMQ"
+          : "Broadcast queued in BullMQ",
+      );
     },
     onError: (err) => {
       toast.error(err instanceof Error ? err.message : "Could not queue broadcast");
+    },
+  });
+
+  const retryFailedMutation = useMutation({
+    mutationFn: async (broadcastId: string) => {
+      const res = await fetch(`/api/internal/broadcasts/${broadcastId}/retry`, {
+        method: "POST",
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? "Failed to retry broadcast");
+      return json as { retriedCount: number };
+    },
+    onSuccess: (data) => {
+      void queryClient.invalidateQueries({ queryKey: ["broadcasts"] });
+      void queryClient.invalidateQueries({ queryKey: ["broadcast-detail", selectedBroadcastId] });
+      toast.success(`Re-queued ${data.retriedCount} failed recipient(s)`);
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Could not retry failed recipients");
     },
   });
 
@@ -232,7 +277,7 @@ export function BroadcastsPanel({
             </select>
           )}
 
-          <div className="flex items-center gap-4 text-sm">
+          <div className="flex flex-wrap items-center gap-4 text-sm">
             <label className="flex items-center gap-1.5">
               <input
                 type="radio"
@@ -244,12 +289,62 @@ export function BroadcastsPanel({
             <label className="flex items-center gap-1.5">
               <input
                 type="radio"
+                checked={audienceMode === "tag"}
+                onChange={() => setAudienceMode("tag")}
+              />
+              By tag
+            </label>
+            <label className="flex items-center gap-1.5">
+              <input
+                type="radio"
                 checked={audienceMode === "custom_phones"}
                 onChange={() => setAudienceMode("custom_phones")}
               />
               Custom phone list
             </label>
           </div>
+
+          {audienceMode === "tag" && (
+            <div className="space-y-2 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+              <p className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500">
+                <Tag className="h-3.5 w-3.5" />
+                Select one or more CRM tags
+              </p>
+              {(tagsData?.tags ?? []).length === 0 ? (
+                <p className="text-xs text-zinc-400">
+                  No tags created yet. Add tags in Contacts first.
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {(tagsData?.tags ?? []).map((t) => {
+                    const selected = selectedTagIds.includes(t.id);
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() =>
+                          setSelectedTagIds((prev) =>
+                            selected ? prev.filter((id) => id !== t.id) : [...prev, t.id],
+                          )
+                        }
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition ${
+                          selected
+                            ? "border-emerald-600 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200"
+                            : "border-zinc-200 hover:border-zinc-400 dark:border-zinc-700"
+                        }`}
+                      >
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: t.color }}
+                        />
+                        {t.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
 
           {audienceMode === "custom_phones" && (
             <textarea
@@ -261,14 +356,35 @@ export function BroadcastsPanel({
             />
           )}
 
-          <button
-            type="submit"
-            disabled={launchMutation.isPending || channels.length === 0}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
-          >
-            <Send className="h-4 w-4" />
-            {launchMutation.isPending ? "Queueing..." : "Queue Broadcast"}
-          </button>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="flex items-center gap-2 text-xs text-zinc-500">
+              <CalendarClock className="h-4 w-4 text-emerald-600" />
+              <span>Schedule (optional):</span>
+              <input
+                type="datetime-local"
+                value={scheduledAt}
+                onChange={(e) => setScheduledAt(e.target.value)}
+                className="rounded-lg border border-zinc-300 bg-transparent px-2.5 py-1.5 text-xs text-zinc-800 dark:border-zinc-700 dark:text-zinc-200"
+              />
+            </label>
+
+            <button
+              type="submit"
+              disabled={
+                launchMutation.isPending ||
+                channels.length === 0 ||
+                (audienceMode === "tag" && selectedTagIds.length === 0)
+              }
+              className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+            >
+              <Send className="h-4 w-4" />
+              {launchMutation.isPending
+                ? "Queueing..."
+                : scheduledAt
+                  ? "Schedule Broadcast"
+                  : "Queue Broadcast"}
+            </button>
+          </div>
         </form>
       )}
 
@@ -307,13 +423,38 @@ export function BroadcastsPanel({
                     {b.templateName} ({b.templateLanguage})
                   </td>
                   <td className="px-4 py-3">
-                    <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs capitalize dark:bg-zinc-900">
-                      {b.status}
-                    </span>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="w-fit rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs capitalize dark:bg-zinc-900">
+                        {b.status}
+                      </span>
+                      {b.status === "scheduled" && b.scheduledAt && (
+                        <span className="text-[11px] text-zinc-400">
+                          {new Date(b.scheduledAt).toLocaleString()}
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-xs">
-                    {b.sentCount}/{b.totalRecipients} sent
-                    {b.failedCount > 0 ? ` · ${b.failedCount} failed` : ""}
+                    <div className="flex items-center justify-between gap-2">
+                      <span>
+                        {b.sentCount}/{b.totalRecipients} sent
+                        {b.failedCount > 0 ? ` · ${b.failedCount} failed` : ""}
+                      </span>
+                      {canSend && b.failedCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            retryFailedMutation.mutate(b.id);
+                          }}
+                          disabled={retryFailedMutation.isPending}
+                          className="inline-flex items-center gap-1 rounded-md border border-zinc-200 px-2 py-1 text-[11px] font-medium hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                        >
+                          <RotateCcw className="h-3 w-3" />
+                          Retry failed
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))
